@@ -1,0 +1,2895 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>臺北植物園：帝國的地景塑造與科學研究</title>
+
+  <!-- MapLibre GL JS CSS (MapLibre Organization, 2024) -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+
+  <style>
+    @font-face {
+      font-family: "GenRyuMin2TW-M";
+      src: url("./GenRyuMin2TW-M.otf") format("opentype");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "GenRyuMin2TW-B";
+      src: url("./GenRyuMin2TW-B.otf") format("opentype");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --palette-olive: #696959;
+      --palette-ink: #5E4F36;
+      --palette-sage: #A9AC97;
+      --palette-terracotta: #C96F5D;
+      --palette-rust: #9D6A59;
+      --palette-sand: #DDD1AD;
+      --palette-cream: #E6DFC3;
+      --palette-ochre: #D5A272;
+      --primary-color: var(--palette-rust);
+      --card-bg: #F7F6F3;
+      --text-main: var(--palette-ink);
+      --text-muted: var(--palette-olive);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      font-family: "GenRyuMin2TW-M", -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-weight: 400;
+      color: var(--text-main);
+      background-color: var(--palette-cream);
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select, textarea,
+    .maplibregl-ctrl, .maplibregl-ctrl button {
+      font-family: "GenRyuMin2TW-M", -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    h1, h2, h3, h4, h5, h6,
+    .cover-title,
+    .cover-main-title,
+    .cover-sub-title,
+    .expansion-hud-title,
+    .exp-present-title {
+      font-family: "GenRyuMin2TW-B", serif;
+      font-weight: 700;
+    }
+
+    /* ==================== 底層影像地圖 ==================== */
+    #map {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+    }
+
+    /* 比例尺：預設隱藏，僅在點擊「看地圖」後於左下角顯示 */
+    #map .maplibregl-ctrl-bottom-left {
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 16px;
+      z-index: 5;
+      display: none;
+    }
+
+    body.free-explore #map .maplibregl-ctrl-bottom-left {
+      display: block;
+    }
+
+    .maplibregl-ctrl-scale {
+      background-color: rgba(247, 246, 243, 0.92);
+      border-color: #696959;
+      color: #5E4F36;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* 致謝資訊預設收合至「i」圈圈，置於左上按鈕之下 */
+    #map .maplibregl-ctrl-top-left {
+      top: calc(64px + env(safe-area-inset-top));
+      left: 16px;
+      z-index: 13;
+      display: none;
+    }
+
+    body.in-story:not(.in-expansion) #map .maplibregl-ctrl-top-left {
+      display: block;
+    }
+
+    #map .maplibregl-ctrl-attrib {
+      margin: 0;
+      background-color: rgba(247, 246, 243, 0.9);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+    }
+
+    /* ==================== 首頁封面區塊 & 頁底結語區塊 ==================== */
+    .full-cover-section {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 32px 24px calc(88px + env(safe-area-inset-bottom));
+      text-align: center;
+      background-color: #5E4F36;
+      background-image: url("./pictures/preface.jpg");
+      background-size: cover;
+      background-position: center;
+    }
+
+    #outro-section {
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+      background-image: url("./pictures/epilogue.jpg");
+    }
+
+    .cover-content {
+      max-width: 520px;
+      width: 100%;
+      background-color: rgba(247, 246, 243, 0.3);
+      padding: 28px 28px;
+      border-radius: 16px;
+    }
+
+    #hero-section .cover-content {
+      background-color: rgba(247, 246, 243, 0.7);
+    }
+
+    #outro-section .cover-content {
+      background-color: rgba(94, 79, 54, 0.35);
+    }
+
+    #outro-section .cover-title,
+    #outro-section .cover-text {
+      color: #F7F6F3;
+    }
+
+    .cover-title {
+      text-align: center;
+      margin-bottom: 16px;
+      color: #5E4F36;
+    }
+
+    .cover-main-title {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: 0.05em;
+    }
+
+    .cover-sub-title {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+      color: #5E4F36;
+      margin-top: 6px;
+    }
+
+    .cover-text {
+      font-size: 1.0625rem;
+      line-height: 1.88;
+      padding: 0 8px;
+      color: #5E4F36;
+      font-weight: 500;
+      text-align: justify;
+      text-justify: inter-ideograph;
+      text-shadow: none;
+    }
+
+    .cover-text p + p {
+      margin-top: 20px;
+    }
+
+    #hero-section .cover-text {
+      margin-bottom: 20px;
+    }
+
+    /* 組別路線分段選擇器 */
+    .route-selector-box {
+      border-top: 1px solid rgba(94, 79, 54, 0.14);
+      padding-top: 16px;
+      text-align: center;
+    }
+
+    .route-selector-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #5E4F36;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .route-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 2px solid #DDD1AD;
+      background-color: rgba(249, 250, 251, 0.92);
+      color: #696959;
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .route-btn.active {
+      border-color: var(--primary-color);
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    /* 底部「往下滑觀看導覽」小提示框 */
+    #scroll-cue {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 15;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background-color: #5E4F36;
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #scroll-cue.hidden {
+      opacity: 0;
+      transform: translate(-50%, 12px);
+    }
+
+    .scroll-arrow {
+      display: inline-block;
+      animation: bounceDown 1.6s infinite ease-in-out;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(4px); }
+    }
+
+    /* ==================== StoryMap 頂部操作列 ==================== */
+    #top-bar {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 16px;
+      right: 16px;
+      z-index: 16;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    body.in-story:not(.in-expansion) #top-bar {
+      display: flex;
+    }
+
+    .top-pill-btn {
+      pointer-events: auto;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: none;
+      background-color: #5E4F36;
+      color: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #chapter-menu-btn {
+      max-width: calc(100% - 108px);
+    }
+
+    #chapter-indicator {
+      display: grid;
+      grid-template-columns: 3ch minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #chapter-indicator .site-menu-id {
+      text-align: right;
+    }
+
+    #chapter-indicator .site-menu-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #explore-toggle-btn {
+      flex-shrink: 0;
+    }
+
+    #explore-toggle-btn.exploring {
+      background-color: var(--palette-sage);
+      color: var(--palette-ink);
+    }
+
+    /* 左上按鈕點擊展開之站點選擇下拉選單 */
+    #site-menu-dropdown {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 16px;
+      width: max-content;
+      min-width: 175px;
+      max-width: min(240px, calc(100vw - 32px));
+      max-height: 62dvh;
+      overflow-y: auto;
+      z-index: 25;
+      background-color: #F7F6F3;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      border: 1px solid #DDD1AD;
+      padding: 5px;
+      display: none;
+    }
+
+    #site-menu-dropdown.open {
+      display: block;
+    }
+
+    .site-menu-item {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: #5E4F36;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 3ch minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .site-menu-id {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .site-menu-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .site-menu-item:active,
+    .site-menu-item:hover {
+      background-color: #E6DFC3;
+    }
+
+    .site-menu-item.is-current {
+      background-color: rgba(169, 172, 151, 0.18);
+      color: var(--palette-ink);
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+
+    /* ==================== 點擊「看地圖」後畫面右下角之圖層按鈕與選單 ==================== */
+    #wmts-overlay-toggle-btn {
+      position: fixed;
+      right: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 16;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid #DDD1AD;
+      background-color: rgba(247, 246, 243, 0.94);
+      color: #5E4F36;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+    }
+
+    body.free-explore #wmts-overlay-toggle-btn {
+      display: inline-flex;
+    }
+
+    #wmts-overlay-panel {
+      position: fixed;
+      right: 16px;
+      bottom: calc(60px + env(safe-area-inset-bottom));
+      z-index: 26;
+      width: min(260px, calc(100vw - 32px));
+      max-height: 58dvh;
+      display: none;
+      flex-direction: column;
+      background-color: #F7F6F3;
+      border: 1px solid #DDD1AD;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+      overflow: hidden;
+    }
+
+    #wmts-overlay-panel.open {
+      display: flex;
+    }
+
+    .wmts-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid #DDD1AD;
+      background-color: #E6DFC3;
+      flex-shrink: 0;
+    }
+
+    .wmts-panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #5E4F36;
+    }
+
+    .wmts-panel-close {
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #696959;
+      font-size: 1.2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .wmts-panel-list {
+      list-style: none;
+      padding: 8px;
+      margin: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wmts-base-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .wmts-base-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid #DDD1AD;
+      background-color: #E6DFC3;
+    }
+
+    .wmts-base-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wmts-base-label {
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #5E4F36;
+      line-height: 1.35;
+    }
+
+    .wmts-section-divider {
+      height: 1px;
+      width: 100%;
+      background-color: #DDD1AD;
+      margin: 2px 0;
+      flex-shrink: 0;
+    }
+
+    .wmts-layer-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid #DDD1AD;
+      background-color: #F7F6F3;
+    }
+
+    .wmts-layer-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wmts-layer-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wmts-layer-label {
+      flex: 1;
+      cursor: pointer;
+      user-select: none;
+      color: #5E4F36;
+      line-height: 1.35;
+    }
+
+    .wmts-layer-year {
+      display: block;
+      font-size: 0.72rem;
+      color: #9D9171;
+    }
+
+    .wmts-layer-name {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #5E4F36;
+    }
+
+    .wmts-opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 26px;
+      font-size: 0.75rem;
+      color: #696959;
+    }
+
+    .wmts-opacity-slider {
+      flex: 1;
+      height: 4px;
+      accent-color: var(--primary-color);
+      cursor: pointer;
+    }
+
+    .wmts-opacity-value {
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #696959;
+    }
+
+    /* ==================== StoryMap 滾動敘事區 ==================== */
+    #story-container {
+      position: relative;
+      z-index: 8;
+      width: 100%;
+      pointer-events: none;
+    }
+
+    .step {
+      width: 100%;
+      min-height: 92dvh;
+      padding: 48dvh 0 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .step:first-child {
+      padding-top: 42dvh;
+      min-height: 85dvh;
+    }
+
+    .step:last-child {
+      padding-bottom: 0;
+    }
+
+    .story-card {
+      pointer-events: auto;
+      width: 100%;
+      background-color: var(--card-bg);
+      border-radius: 0;
+      padding: 28px 24px 34px;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+      border-top: 1px solid #DDD1AD;
+      border-bottom: 1px solid #DDD1AD;
+    }
+
+    .story-card h2 {
+      font-size: 1.32rem;
+      line-height: 1.4;
+      margin-bottom: 16px;
+      color: #5E4F36;
+    }
+
+    .story-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .story-flow p {
+      font-size: 1.0625rem;
+      line-height: 1.88;
+      color: var(--text-main);
+      text-align: justify;
+      text-justify: inter-ideograph;
+      margin: 0;
+    }
+
+    /* ==================== 博愛路出入口結束底部：臺北植物園擴張歷程固定地圖區塊 ==================== */
+    .expansion-scroll-section {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      background-color: #989C83;
+      pointer-events: auto;
+    }
+
+    .expansion-sticky-stage {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #989C83;
+      z-index: 2;
+    }
+
+    #expansion-map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .expansion-hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 6;
+      background-color: #F7F6F3;
+      border-radius: 0;
+      padding: calc(16px + env(safe-area-inset-top)) 26px 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
+    }
+
+    .expansion-hud-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #989C83;
+      letter-spacing: 0.04em;
+    }
+
+    .expansion-map-year {
+      position: absolute;
+      left: 50%;
+      top: calc(146px + env(safe-area-inset-top));
+      transform: translateX(-50%);
+      z-index: 8;
+      width: calc(100% - 48px);
+      max-width: 480px;
+      text-align: center;
+      pointer-events: none;
+      color: #F7F6F3;
+      font-size: 2.9rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: 0.04em;
+      text-shadow:
+        0 2px 10px rgba(94, 79, 54, 0.78),
+        0 0 18px rgba(94, 79, 54, 0.6);
+    }
+
+    .expansion-map-area {
+      position: absolute;
+      left: 50%;
+      bottom: calc(21dvh + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 8;
+      width: calc(100% - 48px);
+      max-width: 480px;
+      text-align: center;
+      pointer-events: none;
+      color: #F7F6F3;
+      text-shadow:
+        0 2px 10px rgba(94, 79, 54, 0.78),
+        0 0 18px rgba(94, 79, 54, 0.6);
+    }
+
+    .exp-area-line {
+      font-size: 2.2rem;
+      font-weight: 900;
+      line-height: 1.2;
+      letter-spacing: 0.03em;
+    }
+
+    .exp-sub-line {
+      display: block;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.3;
+      letter-spacing: 0.03em;
+      margin-top: 6px;
+      opacity: 1;
+    }
+
+    .expansion-bottom-white-block {
+      position: relative;
+      z-index: 12;
+      width: 100%;
+      min-height: 12dvh;
+      padding: 20px 26px;
+      background-color: #F7F6F3;
+      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #989C83;
+    }
+
+    .expansion-bottom-white-block,
+    .expansion-bottom-white-block * {
+      color: #5A4F39 !important;
+    }
+
+    .exp-present-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #F7F6F3;
+    }
+
+    .exp-present-sub {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #F7F6F3;
+      margin-top: 4px;
+    }
+
+    .expansion-triggers {
+      position: relative;
+      z-index: 1;
+      margin-top: -100dvh;
+      pointer-events: none;
+    }
+
+    .expansion-step {
+      height: 68dvh;
+      width: 100%;
+    }
+
+    .expansion-step:last-child {
+      height: 90dvh;
+    }
+
+    /* 歷史資料表格 Toggle 摺疊元件 */
+    .history-table-details {
+      margin: 2px 0;
+      border: 1px solid #DDD1AD;
+      border-radius: 10px;
+      background-color: #E6DFC3;
+      overflow: hidden;
+    }
+
+    .history-table-summary {
+      list-style: none;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #5E4F36;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .history-table-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .history-table-summary::after {
+      content: "▾";
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .history-table-details[open] .history-table-summary::after {
+      transform: rotate(180deg);
+    }
+
+    .history-table-wrap {
+      overflow-x: auto;
+      background-color: #F7F6F3;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: left;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 8px 11px;
+      border-bottom: 1px solid #989C83;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+
+    .history-table th {
+      background-color: #989C83;
+      font-weight: 700;
+      color: #F7F6F3;
+      white-space: nowrap;
+    }
+
+    .table-footnote {
+      padding: 9px 11px;
+      font-size: 0.78rem;
+      color: #F7F6F3;
+      background-color: #989C83;
+      line-height: 1.55;
+    }
+
+    /* 歷史圖片卡片 */
+    .photo-item {
+      width: 100%;
+      background-color: #989C83;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: zoom-in;
+      margin: 2px 0;
+    }
+
+    .photo-item img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #DDD1AD;
+    }
+
+    .photo-caption {
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: #F7F6F3;
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
+    .photo-sublist {
+      list-style: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #DDD1AD;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #F7F6F3;
+      text-align: left;
+    }
+
+    .photo-sublist li + li {
+      margin-top: 4px;
+    }
+
+    /* 圖片全螢幕燈箱檢視 */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(94, 79, 54, 0.94);
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    #lightbox.open {
+      display: flex;
+    }
+
+    #lightbox-close {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top));
+      right: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background-color: rgba(94, 79, 54, 0.72);
+      color: #ffffff;
+      font-size: 1.5rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #lightbox img {
+      max-width: 100%;
+      max-height: 74dvh;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    #lightbox-caption {
+      margin-top: 14px;
+      color: #E6DFC3;
+      font-size: 0.92rem;
+      line-height: 1.65;
+      text-align: center;
+      max-width: 480px;
+    }
+
+    .expansion-scroll-section,
+    .expansion-scroll-section * {
+      color: #F7F6F3 !important;
+    }
+
+    .expansion-scroll-section .expansion-hud-title {
+      color: #5A4F39 !important;
+    }
+
+    body.free-explore #story-container {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 底層影像地圖 -->
+  <div id="map"></div>
+
+  <!-- 2. 首頁封面區塊 -->
+  <header id="hero-section" class="full-cover-section">
+    <div class="cover-content">
+      <h1 class="cover-title">
+        <span class="cover-main-title">臺北植物園</span>
+        <span class="cover-sub-title">帝國的地景塑造與科學研究</span>
+      </h1>
+      <div class="cover-text">
+        <p>大王椰子遍布臺灣各地，是稀鬆平常的景觀植物。不過這樣的地景並非理所當然，大王椰子原本只生長在加勒比海一帶，怎會遠渡重洋來到臺灣？除了大王椰子，包含蒲葵、亞歷山大椰子等棕櫚科植物，皆於日本時代才引入臺灣種植，而它們最初在臺灣開枝散葉的主要「登陸地」便是「臺北苗圃」，也就是如今的臺北植物園。</p>
+        <p>本組將以臺北植物園為場域，介紹日本帝國之下臺灣的植物知識生產與地景塑造過程。</p>
+      </div>
+
+      <div class="route-selector-box">
+        <span class="route-selector-label">請選擇您的組別路線</span>
+        <div class="segmented-control" role="group" aria-label="導覽組別路線選擇">
+          <button type="button" class="route-btn active" data-team="A">第 1、3、5 組</button>
+          <button type="button" class="route-btn" data-team="B">第 2、4、6 組</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 底部滾動提示框 -->
+  <div id="scroll-cue" aria-hidden="true">
+    <span>往下滑觀看導覽</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+
+  <!-- 3. 導覽模式頂部操作列 -->
+  <div id="top-bar">
+    <button id="chapter-menu-btn" class="top-pill-btn" type="button" aria-expanded="false" aria-controls="site-menu-dropdown">
+      <span id="chapter-indicator"></span>
+      <span aria-hidden="true">▾</span>
+    </button>
+    <button id="explore-toggle-btn" class="top-pill-btn" type="button">地圖</button>
+  </div>
+
+  <!-- 點位快速跳轉選單 -->
+  <nav id="site-menu-dropdown" aria-label="選擇導覽點位"></nav>
+
+  <!-- 4. 由 taipei_botanical_garden_site.geojson 動態生成的 StoryMap 敘事區塊 -->
+  <main id="story-container"></main>
+
+  <!-- 5. 頁底結語區塊 -->
+  <footer id="outro-section" class="full-cover-section">
+    <div class="cover-content">
+      <h2 class="cover-title"><span class="cover-main-title">結語</span></h2>
+      <div class="cover-text">
+        <p>自1896年設立「苗圃」以來，臺北植物園功能隨日本殖民統治的需求逐步轉型。前期以引進大王椰子、亞歷山大椰子等外來景觀植物為核心，透過培育與轉植至公園、官廳及街道，塑造出符合帝國「現代性」與「熱帶南國」想像的城市地景。中後期則隨植物調查展開，轉向採集、分類與研究臺灣本土植物，使植物園成為知識生產與展現殖民治理實績的科學據點。此外，植物園也有「遊憩」的功能，作為展覽會與各種近代都市公共設施，展現帝國的殖民實績。</p>
+        <p>臺北植物園見證了日本時代引入外來植物到研究本地植物的地景、科學史。在殖民過程中，我們往往發現植物並非只是獨立於人類的「自然」：將植物逐一冠上學名、分類，發現其「有用」之處，加以移植、傳播，背後需要一整套的科學體系與其生產者——科學家，而其中往往又有帝國的擴張、經濟乃至於文化的利益驅使，最終才形成今日的臺灣植物知識與地景。臺北植物園作為殖民者所設立的植物研究機構與繁殖設施，便是上述過程的重要節點。</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 點擊「看地圖」後顯示於畫面右下角的圖層按鈕與選單 -->
+  <button id="wmts-overlay-toggle-btn" type="button" aria-expanded="false" aria-controls="wmts-overlay-panel">
+    <span>圖層</span>
+    <span aria-hidden="true">▴</span>
+  </button>
+  <aside id="wmts-overlay-panel" aria-label="圖層選擇">
+    <div class="wmts-panel-header">
+      <span class="wmts-panel-title">圖層</span>
+      <button id="wmts-panel-close-btn" class="wmts-panel-close" type="button" aria-label="關閉圖層選單">×</button>
+    </div>
+    <ul id="wmts-panel-list" class="wmts-panel-list"></ul>
+  </aside>
+
+  <!-- 6. 歷史照片燈箱 -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="歷史影像檢視">
+    <button id="lightbox-close" type="button" aria-label="關閉">×</button>
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption"></div>
+  </div>
+
+  <!-- 載入 MapLibre GL JS、Scrollama.js 與 GeoTIFF.js -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://unpkg.com/scrollama@3.2.0/build/scrollama.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+
+  <script>
+    const GEOJSON_FILE_PATH = "./taipei_botanical_garden_site.geojson";
+    const ROUTE_GEOJSON_PATH = "./taipei_botanical_garden_route.geojson";
+    const BY_YEAR_GEOJSON_PATH = "./taipei_botanical_garden_by_year.geojson";
+    const TIF_1914_PATH = "./taipei_botanical_garden_1914.tif";
+    const PICTURES_DIR = "./pictures";
+    const ARCGIS_IMAGERY_TILE_URL = "https://server.arcgisonline.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
+    const UNIFIED_POINT_COLOR = "#C96F5D";
+    const ROUTE_COLOR = "#CECCB2";
+
+    const GUIDE_CONTENT_BY_ID = {
+      "1": {
+        title: "博愛路出入口",
+        blocks: [
+          {
+            type: "p",
+            text: "臺北植物園可以追溯至1895年日本領臺之初設立「苗圃」的構想，翌年殖產部（後為殖產課、殖產局）便於小南門外以樹木試驗為由開闢苗圃，隨後陸續擴張規模，於1911年改稱林業試驗場；1921年起，改為中央研究所林業部所轄，名稱也變為臺北植物園，戰後由林業試驗所繼承持續運作至今。"
+          },
+          { type: "photo", code: "1-0-1", caption: "清末至日本時代博愛路鳥瞰圖" },
+          { type: "photo", code: "1-0-2", caption: "任教於第一高女的坂本スミ寄予友人的植物園明信片" },
+          { type: "photo", code: "1-1", caption: "民政部殖產局苗圃大門，位置在現今方舟溫室群附近。（1905年）" },
+          { type: "photo", code: "1-2", caption: "臺灣總督府殖產局附屬林業試驗場與臺北苗圃大門（1910年）" },
+          { type: "photo", code: "1-3", caption: "臺灣總督府殖產局附屬林業試驗場與商品陳列館大門（1917年）" },
+          { type: "photo", code: "1-4", caption: "臺彎總督府營林局附屬林業試驗場大門（1919年）" },
+          { type: "photo", code: "1-5", caption: "臺灣總督府中央研究所林業部植物園大門（1920年代）" },
+          { type: "photo", code: "1-6", caption: "省議員於植物園門口合影（1950年代）" },
+          {
+            type: "table",
+            caption: "臺北植物園沿革",
+            headers: ["年份", "沿革"],
+            rows: [
+              ["1895", "選定小南門外用地"],
+              ["1896", "總督府民政局殖產部*設立苗圃"],
+              ["1900", "始稱臺北苗圃"],
+              ["1911", "改稱總督府殖產局林業試驗場本場"],
+              ["1921", "改稱臺北植物園；改隸總督府中央研究所林業部"],
+              ["1939", "上級單位改為總督府林業試驗所"],
+              ["1945", "上級單位改為臺灣省立林業試驗所"],
+              ["1949", "上級單位改為臺灣省農林廳林業試驗所"],
+              ["1999", "上級單位改為行政院農業委員會林業試驗所"],
+              ["2023", "上級單位改為行政院農業部林業試驗所"]
+            ],
+            footnote: "*：後續改為民政局殖產課、民政部殖產課、民政部殖産局、殖産局"
+          }
+        ]
+      },
+      "2": {
+        title: "大王椰子與蒲葵",
+        blocks: [
+          {
+            type: "p",
+            text: "臺北植物園設立之初，是以引入、培育、移植景觀植物推動都市綠化為首要目的的「苗圃」，由殖產部長橋口文藏倡議設立。殖產部當時匯集了一群農林水產的技術官僚如有田正盛、田代安定、八戶道雄，他們的北海道與海外經驗，以及人際網絡連結的日本內地園藝學者如福羽逸人、本多靜六，都對於苗圃植物的選擇有很大影響。"
+          },
+          {
+            type: "p",
+            text: "這些景觀植物中，又以棕櫚科植物最具代表性。從各式椰子樹、蒲葵到鳳凰木、羊蹄甲，這些來自世界各地的外來景觀植物均先在臺北苗圃育種，苗木長成後，才從苗圃售出轉植到公園、公路、官廳等地，成為臺灣今日典型的植物地景。"
+          },
+          {
+            type: "table",
+            caption: "日本時代初期臺北苗圃生產苗木的主要移植地點",
+            headers: ["地點", "時間", "數量", "種類"],
+            rows: [
+              ["圓山公園", "1909年2月", "28種1,824株", "榕樹、印度黃檀、茄苳、印度紫檀、樟樹、白楊、大葉合歡、黑松、蒲葵"],
+              ["圓山公園", "1909年7月", "6種377株", "木麻黃、紫薇、百香果"],
+              ["圓山公園", "1910年2月", "22種7,050株", "海岸松、赤松、桃金孃、扶桑、山菜豆"],
+              ["圓山公園", "1910年2月", "8種830株", "印度黃檀、大葉合歡、黑松、赤松、杜英、水黃皮"],
+              ["圓山公園", "1910年4月", "6種356株", "油加利、杜英、扶桑、黃梔花、木麻黃"],
+              ["圓山公園", "1911年2月", "37種6,280株", "油加利類、印度黃檀、印度紫檀、白楊、柳杉、黃楊、竹柏"],
+              ["臺北公園", "1911年3月", "57種7,740株", "銀杏、茄苳、油加利類、印度紫檀、檳榔、印度黃檀、柳杉、桃金孃、花卉類"],
+              ["阿里山沿道", "1911年2月", "54種12,123株", "肖楠、花柏、扁柏、竹柏、木麻黃、樟樹、象牙樹、印度黃檀、印度紫檀、大葉合歡、油加利類"],
+              ["蘭嶼", "1912年7月", "12種110株", "印度紫檀、木麻黃、印度橡膠樹、巴西橡膠樹、柚木"],
+              ["角板山", "1912年11月", "19種400株", "扁柏、肖楠、柳杉、花柏"],
+              ["農科大學竹山演習林", "1914年3月", "3種2,580株", "木棉、柚木、薩拉橡膠樹"],
+              ["淡水稅關用地", "1911年3月", "40種600株", "樟樹、松、印度紫檀、雀榕、大頭茶、印度黃檀、花卉類"],
+              ["淡水稅關用地", "1914年5月", "2種683株", "可可椰子、緬梔"],
+              ["伊勢大社神苑", "1909年3月", "18種130株", "肖楠、樟樹、月橘、側柏、臺灣杉、竹柏、栓皮櫟、臺灣二葉松、廣葉杉、油杉、欖仁、烏心石、桃金孃、大頭茶、臺灣扁柏、樫類"],
+              ["鹿兒島高等農林學校", "1912年4月", "1種300株", "肖楠"],
+              ["桃山御陵地", "1913年3月", "9種3,000株", "肖楠、樟樹、紅檜、竹柏、羅漢松、側柏、赤楊、茄苳、大頭茶"],
+              ["桃山御陵地", "1915年3月", "3種5,000株", "樟樹、臺灣杉、赤楊"]
+            ]
+          },
+          {
+            type: "p",
+            text: "那麼，究竟要從何處取得這些外來植物的種苗呢？總督府初期先經由日本的駐外領事館從孟買、新加坡、錫蘭、爪哇等地蒐集；此外，也有因殖產部技術官僚在日本內地的同僚網絡，從新宿御苑、駒場農科大學標本園寄贈者。技術官僚們也陸續至世界各地如小石川植物園、巴黎萬國博覽會、爪哇、澳大利亞、安南、泰國、夏威夷親自考察帶回種苗。"
+          },
+          {
+            type: "p",
+            text: "例如原生西印度群島的大王椰子就是技手今井兼次1902年從夏威夷與甘蔗種苗一同帶回恆春熱帶植物殖育場，臺北植物園的則是隔年再次引入。"
+          },
+          { type: "photo", code: "2-1", caption: "臺灣現存最老的大王椰子群（1920年代）" },
+          { type: "photo", code: "2-2", caption: "臺北苗圃種植棕櫚科植物的圓環，位置在現今的國立臺灣工藝研究發展中心臺北當代工藝設計分館。（1910年代）" }
+        ]
+      },
+      "3": {
+        title: "方舟溫室群",
+        blocks: [
+          {
+            type: "p",
+            text: "如今的「方舟溫室群」，在日本時代大致是園藝專區的位置，設有不少溫室設施。其中現存地基最早者是建於1911年的六角棚，用於培育耐陰植物；建於1920年代的蘭房如同其名，專門用於培育蘭花，配備有供水管道。"
+          },
+          { type: "photo", code: "3-1", caption: "日本時代的六角亭" },
+          { type: "photo", code: "3-2", caption: "蘭房與花瓣形噴水池（1920年代後期）" },
+          { type: "photo", code: "3-3", caption: "於蘭房內工作的園丁（1930年代）" },
+          {
+            type: "p",
+            text: "日本時代植物園的代表地標——圓形噴水池，則在戰後1964年改建為圓頂溫室，但在2020年被拆除改建方舟溫室後，如今只留下周遭白色攀架的遺跡。"
+          },
+          { type: "photo", code: "3-4", caption: "前景為圓形水池，遠方為林業講習生講堂。（1920年代後期）" },
+          { type: "photo", code: "3-5", caption: "圓頂溫室（2020年）" },
+          { type: "photo", code: "3-6", caption: "Google街景仍可見到未被拆除的圓頂溫室" }
+        ]
+      },
+      "4": {
+        title: "欽差行臺",
+        blocks: [
+          {
+            type: "p",
+            text: "欽差行臺完工於1894年，用途是上級官員視察時的住處與辦公空間，原本的完整建築有15開間寬、四進深；其在日本時代之初作為總督府使用，直至1919年新廳舍落成。舊廳舍在此後短暫地由臺北盲啞學校進駐，但在1930年起修繕後變為殖產局附屬博物館分室，舉辦多次以美術為主的展覽，例如黃土水遺作展、第四與五屆臺展等。"
+          },
+          { type: "photo", code: "4-1", caption: "總督府舊廳舍全景，兩側的布政使司衙門與善後局已經拆除。（1930年）" },
+          { type: "photo", code: "4-2", caption: "總督府新廳舍落成前夕，明石元二郎總督與幕僚合影於舊廳舍第二進門前。（1919年）" },
+          { type: "photo", code: "4-3", caption: "第四回臺展於修繕後的總督府舊廳舍舉辦（1930年）" },
+          {
+            type: "p",
+            text: "但同樣約自1920年代起，於舊廳舍基地興建公會堂的構想被不斷提出，雖然一度將興建地改至總督官邸（今臺北賓館）的文武町，卻因此此處是公園預定地、官舍拆遷困難、經費不足受阻。在日本人民間團體的請願之下，臺北市、臺北州陸續支持將公會堂用地改回舊廳舍，但總督府與其他民間人士組成的舊府衙保存期成同盟會卻反對拆毀舊廳舍，最終於1931年底時才敲定舊廳舍栘地保存的方案，欽差行臺便於1932年起被分割移築植物園、圓山動物園、淨土宗臺北別院（今善導寺），植物園的部分剩下原建物的中央前三進，作為熱帶植物陳列館、修古館，且在1970年代以前還保有庭園。"
+          },
+          {
+            type: "p",
+            text: "戰後的欽差行臺長期用作林試所員工宿舍與林業陳列館，並被誤植為「布政使司衙門」，到2013年才更正。"
+          },
+          { type: "photo", code: "4-4", caption: "楊三郎《臺北風景（植物園）》（1932年後）" },
+          { type: "photo", code: "4-5", caption: "欽差行臺自1965年改為展示林業試驗所研究成果的林業陳列館，設有收費亭。（1965年後）" },
+          { type: "photo", code: "4-6", caption: "欽差行臺的庭園在戰後一度被周遭居民稱作「生番樓」，至1970年代才被拆除。（1971年）" }
+        ]
+      },
+      "5": {
+        title: "亞歷山大椰子",
+        blocks: [
+          {
+            type: "p",
+            text: "亞歷山大椰子同樣屬於日本時代引進的棕櫚科景觀植物，原產於澳大利亞東部，最早在1896年就因小笠原島廳寄贈種子而首次引入，又由田代安定在1901年自新宿御苑引入種苗。有趣的是，其種小名實與丹麥公主雅莉珊卓有關。"
+          },
+          {
+            type: "p",
+            text: "亞歷山大椰子與其他的棕櫚科植物，因為田代安定在《臺灣街庄植樹要鑑》、《臺灣行道樹及市街植樹要鑑》提出的行道樹理論在殖民地臺灣廣為種植。田代認為行道樹是「社會的裝飾物」，反映一國的「文明」與「進步」，並基於他在其他帝國熱帶殖民地的遊歷經驗，提出臺灣較適合「印度南洋流」的棕櫚科行道樹。這些植物最終經由明信片、刊物、文學……等媒介，成為旅臺日人對臺灣預設的「熱帶」、「南國」想像。日本帝國在臺的景觀植物治理一方面要求展現文明的「現代性」，另一方面則強調「熱帶性」的地方感。"
+          },
+          {
+            type: "p",
+            text: "臺北植物園是臺灣首度引種培育亞歷山大椰子之處，現今各地的亞歷山大椰子皆源自此。"
+          },
+          { type: "photo", code: "5-1", caption: "亞歷山大椰子列植路旁，左方即為總督府舊廳舍移來之前的大草坪。（1932年）" }
+        ]
+      },
+      "6": {
+        title: "腊葉館",
+        blocks: [
+          {
+            type: "p",
+            text: "除了自外引種，帝國主導的臺灣植物調查也正如火如荼展開，自野外採集的植物若要長久保存供後續研究，就得經乾燥後製作成「腊葉標本」在標本館保存。最初僅為培育景觀植物的「苗圃」，也在日本時代中後期漸漸轉向研究、保育本島植物的「植物園」。"
+          },
+          {
+            type: "p",
+            text: "為了處理因為調查日益增多的標本，殖產局於1904年建立初代標本室，卻在1905年隨即因火災徹底燒毀，此前的所有標本也付之一炬，標本蒐藏與研究的業務暫時轉至殖產局博物館，東京帝大還特意回寄兩百餘份臺灣標本。到了1923年累積至三萬多份標本後，腊葉館才開始興建，於1924年落成。"
+          },
+          {
+            type: "p",
+            text: "腊葉館建築為鋼筋水泥磚造，屋頂屬「切角頂」。室內一樓以擺放植物標本櫃為主，還有標本研究桌擺放植物誌與研究書籍，後方房間是腊葉館主任佐佐木舜一的辦公室；至於二樓，則可能儲放未處理的標本及貯藏工具。戰後腊葉館一度將二樓天井封填、更換標本櫃，1980年更加裝空調；2000年，館內標本遷到林業試驗所森林研究大樓二、三樓；2017年，腊葉館修復完成開放參觀。"
+          },
+          {
+            type: "p",
+            text: "如今的林業試驗所標本收藏包含1,800多種模式標本，彌足珍貴。"
+          },
+          { type: "photo", code: "6-1", caption: "腊葉館（1920年代）" },
+          { type: "photo", code: "6-2", caption: "腊葉館一樓的標本櫃" },
+          { type: "photo", code: "6-3", caption: "腊葉館二樓的標本櫃" },
+          { type: "photo", code: "6-4", caption: "腊葉館整修前外觀" },
+          {
+            type: "p",
+            text: "日本帝國在臺的植物調查最早由東京帝大的牧野富太郎、大渡忠太郎、本多靜六等學者展開，其動機一部分是為「讓外國人失去霸主地位」，奪取臺灣植物研究的主導權。不過，這些學者來臺的個人探險性質高，並未形成系統性的科學知識。"
+          },
+          {
+            type: "p",
+            text: "1905年起，總督府由川上瀧彌技師主持展開「有用植物調查」，由總督府殖產局負責採集標本的現場調查、東京帝大以早田文藏為主的學者負責鑑定分類的科學知識生產分工於焉形成。川上瀧彌接任殖產局博物館標本室長後，更向臺灣各地的業餘採集者廣徵標本、與香港、菲律賓交換標本，累積成果發表於1910年收錄逾兩千種的《臺灣植物目錄》，但川上也因過於勞累在1915年便早逝。此後的植物調查工作則由佐佐木舜一、金平亮三等人接手，標本不再以送往東京為主而是在本地林業試驗單位研究，代表性成果包含佐佐木舜一的《新高山彙森林植物帶論》與金平亮三的《臺灣樹木誌》等。到了日本時代中後期，研究重心已經轉移到臺北帝大的工藤祐舜、正宗嚴敬等人身上。"
+          },
+          { type: "photo", code: "6-5-1", caption: "《臺灣植物目錄》的封面" },
+          { type: "photo", code: "6-5-2", caption: "《臺灣植物目錄》的序言" },
+          { type: "photo", code: "6-5-3", captionHtml: "《臺灣植物目錄》摘錄，注意頁面底部第763號植物「<i>Artemisia oligocarpa</i> Hayata」，和名由川上瀧彌訂為「新渡戶艾」，現今稱為高山艾。" },
+          { type: "photo", code: "6-6", caption: "今日的林業試驗所標本館，已經達到恆溫恆濕的保存環境。" },
+          {
+            type: "p",
+            text: "實際上有用植物調查不僅調查「有用」植物，而是一切臺灣的植物都調查；日本帝國下的科學調查有著複雜的形成原因，且帝國也欲藉由植物知識的生產，展現自身對於殖民地的「治理」實績。"
+          }
+        ]
+      },
+      "7": {
+        title: "早田文藏紀念碑",
+        blocks: [
+          {
+            type: "p",
+            text: "早田文藏在進入東京帝大就讀前便曾來臺採集，其在1905至1924年間與總督府殖產局的採集者合作發表近1,700種臺灣植物新種，並以1911至1921年間陸續出版的共十卷《臺灣植物圖譜》為代表大作，晚年還提出了植物的「動態系統分類」理論。"
+          },
+          { type: "photo", code: "7-1", caption: "早田文藏肖像" },
+          { type: "photo", code: "7-2-1", caption: "《臺灣植物圖譜》封面" },
+          { type: "photo", code: "7-2-2", captionHtml: "《臺灣植物圖譜》森氏黃連，學名為「<i>Coptis morii</i> Hayata」。" },
+          { type: "photo", code: "7-3", captionHtml: "臺灣杉的學名是「<i>Taiwania cryptomerioides</i> Hayata」，同名屬是唯一以臺灣為名的屬；「大安溪倚天劍」樹高達84.1公尺，極可能是東亞第一高樹。" },
+          { type: "photo", code: "7-4", caption: "早田文藏紀念碑（1936年）" }
+        ]
+      },
+      "8": {
+        title: "佛里銅像",
+        blocks: [
+          {
+            type: "p",
+            text: "佛里神父（Urbain Jean Faurie）來自法國，在日傳教期間足跡遍及日本帝國各處包含臺灣，採集了大量植物標本。為紀念其貢獻，早田文藏提倡設立此銅像。"
+          },
+          { type: "photo", code: "8-1", caption: "1917年設立的佛里銅像（1920年代）" },
+          { type: "photo", code: "8-2", captionHtml: "佛氏通泉草的學名是「<i>Mazus fauriei</i>」，種小名紀念佛里神父。" }
+        ]
+      },
+      "9": {
+        title: "烏來杜鵑",
+        blocks: [
+          {
+            type: "p",
+            html: "烏來杜鵑的學名是「<i>Rhododendron kanehirae</i>」，種小名便是為了紀念「金平」亮三。烏來杜鵑的原生棲地在戰後因興建翡翠水庫全數遭到淹沒，如今已野外滅絕。"
+          },
+          {
+            type: "p",
+            text: "金平亮三於1911年進入林業試驗場擔任主事，他在任內進行了臺灣最初的奎寧移植試驗，並著有《臺灣樹木誌》、《臺灣有用樹木誌》系列著作，對於臺灣樹木的植群地理分布研究有很大貢獻。"
+          },
+          {
+            type: "p",
+            text: "另外，他曾立碑感謝長年於植物園工作的園丁林火塗。"
+          },
+          { type: "photo", code: "9-1-1", caption: "金平亮三與早田文藏於腊葉館門前合影（1927年）" },
+          { type: "photo", code: "9-1-2", caption: "《臺灣樹木誌》中的「臺灣樹木於鄰近地區之分布百分比及各種生物地理學區劃線」地圖" },
+          { type: "photo", code: "9-2-1", caption: "烏來杜鵑" },
+          { type: "photo", code: "9-2-2", caption: "烏來杜鵑模式標本，現今典藏於林業試驗所標本館。" },
+          { type: "photo", code: "9-3-1", caption: "林火塗君碑正面。" },
+          { type: "photo", code: "9-3-2", caption: "林火塗君碑背面，碑文為「植物園勤續自（明治）三十年至（昭和）五年 ∕ （昭和）六年二月立」，年號被抹除。" }
+        ]
+      },
+      "10": {
+        title: "荷花池",
+        blocks: [
+          {
+            type: "p",
+            text: "現今的荷花池早在植物園設立前便已存在，推測為埤塘；其在日本時代並非遍布荷花的景觀，反而是種植當時新穎的水生景觀植物——布袋蓮。"
+          },
+          { type: "photo", code: "10-1", caption: "大水池最初種植布袋蓮（1903年）" },
+          { type: "photo", code: "10-2", caption: "大水池西南邊有布袋蓮，岸上栽有黑松與龍舌蘭。（1910年代）" },
+          {
+            type: "p",
+            text: "日本時代的植物園除了苗圃與研究，還有一大功能便是「遊憩」。舉凡動物園、馬場、武德殿、神社，都曾出現在植物園境內。這些設施中，1917年開館的商品陳列館是為了展銷臺灣乃至於日本內地、南支南洋的物產而設立，也曾是總督府各式宣揚殖民成績的展覽會舉辦地點，其現址便是國立歷史博物館。"
+          },
+          {
+            type: "table",
+            caption: "臺北植物園內的遊憩設施",
+            headers: ["年份", "設施紀事"],
+            rows: [
+              ["1912–1913", "民政部殖產局附屬博物館動物園、體育俱樂部馬場、武德殿設立"],
+              ["1915", "動物園移出；始政二十年紀念臺北苗圃改善計畫（池中築兩小島、木橋）"],
+              ["1917", "商品陳列館開館"],
+              ["1928", "建功神社創建"],
+              ["1933", "總督府舊廳舍移築植物園完工"]
+            ]
+          },
+          { type: "photo", code: "10-3", caption: "臺灣總督府殖產局附屬林業試驗場與商品陳列館大門（1917年）" },
+          { type: "photo", code: "10-4", caption: "商品陳列館" },
+          { type: "photo", code: "10-5", caption: "戰後的商品陳列館被改為國立歷史博物館，至1971年改築前都仍保有日式建築外觀。（1956年）" },
+          { type: "photo", code: "10-6", caption: "建功神社" },
+          { type: "photo", code: "10-7", caption: "建功神社及周遭植物園鳥瞰航照" },
+          {
+            type: "table",
+            caption: "臺北植物園曾舉辦的展覽會",
+            headers: ["年份", "展覽會名稱"],
+            rows: [
+              ["1910", "討蕃凱旋祝賀會"],
+              ["1915", "始政二十年紀念物產展覽會（第二會場）"],
+              ["1916", "臺灣勸業共進會（第二會場）"],
+              ["1923", "生產品展覽會（皇太子參觀）"],
+              ["1925", "始政三十年紀念展覽會（第二會場）"],
+              ["1928", "天長節祝賀園遊會"],
+              ["1929", "臺灣林產物展覽會、副業展覽會"],
+              ["1933", "全國工藝品展覽會、林產品展覽會"],
+              ["1934", "愛林日山林祭、警察博覽會"],
+              ["1935", "全島馬術大會"]
+            ]
+          },
+          { type: "photo", code: "10-8", caption: "始政三十年紀念展覽會第二會場（1925年）" },
+          { type: "photo", code: "10-9", caption: "臺灣林產物展覽會會場案內圖" },
+          { type: "photo", code: "10-10", caption: "臺灣林產物展覽會的牌樓搭設於臺北植物園入口（1929年）" }
+        ]
+      },
+      "11": {
+        title: "何炳南墓",
+        blocks: [
+          {
+            type: "p",
+            text: "在1912年時由於林業試驗場與臺北第一中學校用地需求，曾經大規模遷葬龍匣口庄共同墓地，至今僅留何炳南墓。"
+          },
+          {
+            type: "p",
+            text: "據傳該墓為貿易商何炳南於健在時為自己親自督工建造。關於為何該墓在植物園設立後仍未遷走有兩說，一為新政府為展示「法治精神」遂向何家保證保存此墓，二為艋舺有「流氓」何賜卿想為難新政府遂冒稱何炳南墓為其祖墳。"
+          },
+          { type: "photo", code: "11-1", caption: "何炳南墓" }
+        ]
+      },
+      "12": {
+        title: "植物園與二二八",
+        hasNoPoint: true,
+        blocks: [
+          {
+            type: "p",
+            text: "除了有正式立碑的墓地，植物園一帶在二二八時屍橫遍野，周遭居民遂留有「刣人埔」之說。2016年捷運萬大線工程搶救發掘植物園文化遺址時，發掘出一具裝在木箱內埋葬姿勢不尋常的女性遺體「M1」，依死者身上的玻璃扣子等線索，推測應為二二八受難者。"
+          },
+          { type: "photo", code: "12-1-1", caption: "考古現場剛挖掘出土的M1人骨" },
+          { type: "photo", code: "12-1-2", caption: "M1各部位人骨與共伴遺物之相關位置" },
+          { type: "photo", code: "12-2", caption: "模擬重現M1遺體被放入木箱內的狀態" }
+        ]
+      },
+      "13": {
+        title: "南門町三二三",
+        blocks: [
+          {
+            type: "p",
+            text: "「南門町三二三」建築得名於其地址「臺北州臺北市南門町六丁目三二三番地」，其於日本時代的紀錄不詳，約為1930年代所築，依建築形式推測為賣店或茶屋。戰後其長期用作林業試驗所職員宿舍，至2014年才由建築師郭中端和堀込憲二修復，並另外聘請庭園家小口基實設計枯山水庭園。"
+          },
+          { type: "photo", code: "13-1", caption: "於1945年的美軍空照圖，已可見到南門町三二三建築物。" },
+          {
+            type: "photo",
+            code: "13-2",
+            caption: "南門町三二三室內配置",
+            subItems: [
+              "1. 犬走り（いぬばしり）：屋簷下的台基",
+              "2. 土間（どま）：與室外地面同高的室內起居空間",
+              "3. 上り框（あがりがまち）：進入和室的木階",
+              "4. 和室（わしつ）：日式的起居室",
+              "5. 畳（たたみ）：榻榻米，厚的草蓆墊子",
+              "6. 床柱（とこばしら）：壁龕的裝飾柱，家庭的象徵宗柱",
+              "7. 床の間（とこのま）：座敷內放置壁龕的空間",
+              "8. 床脇（とこわき）：床柱另一側凹入的壁間，用於擺設家內裝飾品的展示及收納空間",
+              "9. 襖（ふすま）：厚紙拉門，可區隔空間及阻隔聲音、光影",
+              "10. 濡れ縁（ぬれえん）：廊下的空間",
+              "11. 戶袋（とぶくろ）：收納雨戶的櫃子",
+              "12. 雨戶（あまど）：防風雨用的木板門",
+              "13. 障子（しょうじ）：窗格拉門"
+            ]
+          },
+          { type: "photo", code: "13-3", caption: "庭園的鶴龜象徵" }
+        ]
+      }
+    };
+
+    const heroSection = document.getElementById("hero-section");
+    const outroSection = document.getElementById("outro-section");
+    const scrollCue = document.getElementById("scroll-cue");
+    const storyContainer = document.getElementById("story-container");
+    const chapterMenuBtn = document.getElementById("chapter-menu-btn");
+    const chapterIndicator = document.getElementById("chapter-indicator");
+    const siteMenuDropdown = document.getElementById("site-menu-dropdown");
+    const exploreToggleBtn = document.getElementById("explore-toggle-btn");
+    const routeButtons = document.querySelectorAll(".route-btn");
+
+    const wmtsToggleBtn = document.getElementById("wmts-overlay-toggle-btn");
+    const wmtsOverlayPanel = document.getElementById("wmts-overlay-panel");
+    const wmtsPanelCloseBtn = document.getElementById("wmts-panel-close-btn");
+    const wmtsPanelList = document.getElementById("wmts-panel-list");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const lightboxCaption = document.getElementById("lightbox-caption");
+    const lightboxClose = document.getElementById("lightbox-close");
+
+    const wmtsLayersConfig = [
+      {
+        id: "1945-aerial",
+        name: "1945 美軍航照影像",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_aerialphoto_194506-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      },
+      {
+        id: "1940-water",
+        name: "1940 水道圖",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_1940A-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      },
+      {
+        id: "1936-taipei",
+        name: "1936 改正臺北市全圖",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_1936-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      },
+      {
+        id: "1919-taipei",
+        name: "1919 臺北市街全圖",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_10K_1919-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      },
+      {
+        id: "1914-taipei",
+        name: "1914 臺北市街圖",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_1914-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      },
+      {
+        id: "1903-taipei",
+        name: "1903 最近實測臺北全圖",
+        url: "https://gis.sinica.edu.tw/taipei/file-exists.php?img=Taipei_1903-png-{z}-{x}-{y}",
+        active: false,
+        opacity: 1.0
+      }
+    ];
+
+    let showSiteLayer = true;
+    let showRouteLayer = true;
+
+    let allMapPointFeatures = [];
+    let storyEligibleFeatures = [];
+    let sortedSiteFeatures = [];
+    let currentTeam = "A";
+    let currentActiveIndex = 0;
+    let highlightResetTimer = null;
+    let highlightedPointId = null;
+    let isFreeExplore = false;
+    let isMapReady = false;
+    let isHeroVisible = true;
+    let isOutroVisible = false;
+    const scroller = scrollama();
+    let expansionScroller = null;
+
+    const map = new maplibregl.Map({
+      container: "map",
+      style: {
+        version: 8,
+        glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+        sources: {
+          "esri-world-imagery-source": {
+            type: "raster",
+            tiles: [ARCGIS_IMAGERY_TILE_URL],
+            tileSize: 256,
+            attribution: "Esri, Maxar, Earthstar Geographics, and the GIS User Community"
+          }
+        },
+        layers: [
+          {
+            id: "esri-world-imagery-layer",
+            type: "raster",
+            source: "esri-world-imagery-source",
+            paint: {
+              "raster-opacity": 1.0
+            }
+          }
+        ]
+      },
+      center: [121.5095, 25.0310],
+      zoom: 16.8,
+      maxZoom: 18,
+      pitch: 0,
+      maxPitch: 0,
+      bearing: 0,
+      dragPan: false,
+      touchZoomRotate: false,
+      scrollZoom: false,
+      attributionControl: false
+    });
+
+    map.addControl(new maplibregl.ScaleControl({ maxWidth: 90, unit: "metric" }), "bottom-left");
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), "top-left");
+
+    function setWmtsPanelOpen(open) {
+      wmtsOverlayPanel.classList.toggle("open", open);
+      wmtsToggleBtn.setAttribute("aria-expanded", String(open));
+    }
+
+    function syncSiteAndRouteLayersVisibility() {
+      if (!isMapReady) return;
+      const siteVis = showSiteLayer ? "visible" : "none";
+      if (map.getLayer("site-circles-layer")) {
+        map.setLayoutProperty("site-circles-layer", "visibility", siteVis);
+      }
+      if (map.getLayer("site-labels-layer")) {
+        map.setLayoutProperty("site-labels-layer", "visibility", siteVis);
+      }
+      if (map.getLayer("taipei_botanical_garden_route")) {
+        map.setLayoutProperty("taipei_botanical_garden_route", "visibility", showRouteLayer ? "visible" : "none");
+      }
+    }
+
+    function syncWmtsMapLayer(cfg, idx) {
+      const sourceId = `wmts-src-${idx}-${cfg.id}`;
+      const layerId = `wmts-lyr-${idx}-${cfg.id}`;
+      const beforeId = map.getLayer("taipei_botanical_garden_route")
+        ? "taipei_botanical_garden_route"
+        : (map.getLayer("site-circles-layer") ? "site-circles-layer" : undefined);
+
+      if (cfg.active) {
+        if (!map.getSource(sourceId)) {
+          map.addSource(sourceId, {
+            type: "raster",
+            tiles: [cfg.url],
+            tileSize: 256
+          });
+        }
+        if (!map.getLayer(layerId)) {
+          map.addLayer({
+            id: layerId,
+            type: "raster",
+            source: sourceId,
+            paint: {
+              "raster-opacity": cfg.opacity
+            }
+          }, beforeId);
+        } else {
+          map.setLayoutProperty(layerId, "visibility", "visible");
+          map.setPaintProperty(layerId, "raster-opacity", cfg.opacity);
+        }
+      } else if (map.getLayer(layerId)) {
+        map.setLayoutProperty(layerId, "visibility", "none");
+      }
+    }
+
+    function initWmtsOverlayControls() {
+      if (!wmtsPanelList) return;
+      wmtsPanelList.innerHTML = "";
+
+      const baseGroup = document.createElement("div");
+      baseGroup.className = "wmts-base-group";
+
+      const baseItems = [
+        {
+          id: "layer-chk-site",
+          label: "點位",
+          checked: showSiteLayer,
+          onChange: (checked) => {
+            showSiteLayer = checked;
+            syncSiteAndRouteLayersVisibility();
+          }
+        },
+        {
+          id: "layer-chk-route",
+          label: "路線",
+          checked: showRouteLayer,
+          onChange: (checked) => {
+            showRouteLayer = checked;
+            syncSiteAndRouteLayersVisibility();
+          }
+        }
+      ];
+
+      baseItems.forEach((bItem) => {
+        const row = document.createElement("div");
+        row.className = "wmts-base-item";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = bItem.id;
+        chk.checked = bItem.checked;
+
+        const lbl = document.createElement("label");
+        lbl.htmlFor = bItem.id;
+        lbl.className = "wmts-base-label";
+        lbl.textContent = bItem.label;
+
+        chk.addEventListener("change", (e) => {
+          bItem.onChange(e.target.checked);
+        });
+
+        row.appendChild(chk);
+        row.appendChild(lbl);
+        baseGroup.appendChild(row);
+      });
+
+      const divider = document.createElement("div");
+      divider.className = "wmts-section-divider";
+      divider.setAttribute("role", "separator");
+
+      wmtsPanelList.appendChild(baseGroup);
+      wmtsPanelList.appendChild(divider);
+
+      wmtsLayersConfig.forEach((cfg, idx) => {
+        const li = document.createElement("li");
+        li.className = "wmts-layer-item";
+
+        const topRow = document.createElement("div");
+        topRow.className = "wmts-layer-top-row";
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.id = `wmts-chk-${idx}-${cfg.id}`;
+        chk.checked = Boolean(cfg.active);
+
+        const label = document.createElement("label");
+        label.htmlFor = chk.id;
+        label.className = "wmts-layer-label";
+
+        const spaceIdx = cfg.name.indexOf(" ");
+        if (spaceIdx > 0) {
+          const yearPart = cfg.name.substring(0, spaceIdx);
+          const namePart = cfg.name.substring(spaceIdx + 1);
+          label.innerHTML = `<span class="wmts-layer-year">${yearPart}</span><span class="wmts-layer-name">${namePart}</span>`;
+        } else {
+          label.innerHTML = `<span class="wmts-layer-name">${cfg.name}</span>`;
+        }
+
+        const opacityRow = document.createElement("div");
+        opacityRow.className = "wmts-opacity-row";
+
+        const slider = document.createElement("input");
+        slider.type = "range";
+        slider.className = "wmts-opacity-slider";
+        slider.min = "0";
+        slider.max = "100";
+        slider.step = "1";
+        slider.value = String(Math.round(cfg.opacity * 100));
+        slider.setAttribute("aria-label", `${cfg.name} 透明度`);
+
+        const valueLabel = document.createElement("span");
+        valueLabel.className = "wmts-opacity-value";
+        valueLabel.textContent = `${Math.round(cfg.opacity * 100)}%`;
+
+        chk.addEventListener("change", () => {
+          cfg.active = chk.checked;
+          if (chk.checked) {
+            wmtsLayersConfig.forEach((otherCfg, otherIdx) => {
+              if (otherIdx === idx) return;
+              otherCfg.active = false;
+              const otherInput = document.getElementById(`wmts-chk-${otherIdx}-${otherCfg.id}`);
+              if (otherInput) otherInput.checked = false;
+              if (isMapReady) syncWmtsMapLayer(otherCfg, otherIdx);
+            });
+          }
+          if (isMapReady) syncWmtsMapLayer(cfg, idx);
+        });
+
+        slider.addEventListener("input", (e) => {
+          const pct = Number(e.target.value);
+          cfg.opacity = pct / 100;
+          valueLabel.textContent = `${pct}%`;
+          if (isMapReady && map.getLayer(`wmts-lyr-${idx}-${cfg.id}`)) {
+            map.setPaintProperty(`wmts-lyr-${idx}-${cfg.id}`, "raster-opacity", cfg.opacity);
+          }
+        });
+
+        topRow.appendChild(chk);
+        topRow.appendChild(label);
+        opacityRow.appendChild(slider);
+        opacityRow.appendChild(valueLabel);
+
+        li.appendChild(topRow);
+        li.appendChild(opacityRow);
+        wmtsPanelList.appendChild(li);
+      });
+    }
+
+    wmtsToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setWmtsPanelOpen(!wmtsOverlayPanel.classList.contains("open"));
+    });
+
+    wmtsPanelCloseBtn.addEventListener("click", () => {
+      setWmtsPanelOpen(false);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!wmtsOverlayPanel.contains(e.target) && !wmtsToggleBtn.contains(e.target)) {
+        setWmtsPanelOpen(false);
+      }
+    });
+
+    map.on("load", () => {
+      const attribEl = document.querySelector("#map .maplibregl-ctrl-attrib");
+      if (attribEl) {
+        attribEl.classList.remove("maplibregl-compact-show");
+        attribEl.removeAttribute("open");
+      }
+    });
+
+    window.addEventListener("scroll", () => {
+      const scrollY = window.scrollY || window.pageYOffset;
+      if (scrollY > 24) {
+        scrollCue.classList.add("hidden");
+      } else {
+        scrollCue.classList.remove("hidden");
+      }
+    }, { passive: true });
+
+    function updateStoryChromeVisibility() {
+      if (!isHeroVisible && !isOutroVisible) {
+        document.body.classList.add("in-story");
+      } else {
+        document.body.classList.remove("in-story");
+        closeSiteMenu();
+      }
+    }
+
+    const coverObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === heroSection) {
+          isHeroVisible = entry.isIntersecting;
+        } else if (entry.target === outroSection) {
+          isOutroVisible = entry.isIntersecting;
+        }
+      });
+      updateStoryChromeVisibility();
+    }, {
+      threshold: 0.15
+    });
+    coverObserver.observe(heroSection);
+    coverObserver.observe(outroSection);
+
+    function toggleSiteMenu() {
+      const willOpen = !siteMenuDropdown.classList.contains("open");
+      siteMenuDropdown.classList.toggle("open", willOpen);
+      chapterMenuBtn.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function closeSiteMenu() {
+      siteMenuDropdown.classList.remove("open");
+      chapterMenuBtn.setAttribute("aria-expanded", "false");
+    }
+
+    chapterMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      toggleSiteMenu();
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!siteMenuDropdown.contains(e.target) && !chapterMenuBtn.contains(e.target)) {
+        closeSiteMenu();
+      }
+    });
+
+    function openLightbox(src, captionHtml) {
+      lightboxImg.src = src;
+      lightboxCaption.innerHTML = captionHtml;
+      lightbox.classList.add("open");
+    }
+
+    lightboxClose.addEventListener("click", () => {
+      lightbox.classList.remove("open");
+    });
+
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) {
+        lightbox.classList.remove("open");
+      }
+    });
+
+    async function loadRoutePolylineLayer() {
+      try {
+        const res = await fetch(ROUTE_GEOJSON_PATH);
+        if (!res.ok) return;
+        const routeGeoJson = await res.json();
+
+        if (map.getSource("taipei_botanical_garden_route")) {
+          map.getSource("taipei_botanical_garden_route").setData(routeGeoJson);
+        } else {
+          map.addSource("taipei_botanical_garden_route", {
+            type: "geojson",
+            data: routeGeoJson
+          });
+
+          map.addLayer({
+            id: "taipei_botanical_garden_route",
+            type: "line",
+            source: "taipei_botanical_garden_route",
+            layout: {
+              "line-join": "round",
+              "line-cap": "round",
+              "visibility": showRouteLayer ? "visible" : "none"
+            },
+            paint: {
+              "line-color": ROUTE_COLOR,
+              "line-width": 4,
+              "line-opacity": 0.85
+            }
+          });
+        }
+      } catch (err) {
+        console.warn("載入 taipei_botanical_garden_route 圖層失敗：", err);
+      }
+    }
+
+    function getPropCaseInsensitive(props, keyLower) {
+      if (!props) return undefined;
+      if (props[keyLower] !== undefined) return props[keyLower];
+      const matchedKey = Object.keys(props).find((k) => k.trim().toLowerCase() === keyLower);
+      return matchedKey ? props[matchedKey] : undefined;
+    }
+
+    function extractValidId(feature) {
+      const props = feature.properties || {};
+      const propId = getPropCaseInsensitive(props, "id");
+      const candidate = propId !== undefined ? propId : feature.id;
+
+      if (candidate === null || candidate === undefined) return null;
+      const strId = String(candidate).trim();
+      if (strId === "" || strId.toUpperCase() === "NULL") return null;
+
+      return strId;
+    }
+
+    function getGroupOrder(validId, team) {
+      const num = parseInt(validId, 10);
+      if (isNaN(num)) return 999;
+      if (team === "B") {
+        const teamBOrder = [1, 2, 3, 6, 4, 5, 7];
+        const index = teamBOrder.indexOf(num);
+        return index === -1 ? num : index + 1;
+      }
+      return num;
+    }
+
+    function parseSiteGeoJson(geojson) {
+      const mapPoints = [];
+      const storyItems = [];
+      const seenIds = new Set();
+
+      if (geojson && Array.isArray(geojson.features)) {
+        geojson.features.forEach((feature) => {
+          const props = feature.properties || {};
+          let coords = null;
+          if (feature.geometry) {
+            if (feature.geometry.type === "Point") {
+              coords = feature.geometry.coordinates;
+            } else if (feature.geometry.type === "MultiPoint" && Array.isArray(feature.geometry.coordinates)) {
+              coords = feature.geometry.coordinates[0];
+            }
+          }
+
+          const lng = coords ? Number(coords[0]) : NaN;
+          const lat = coords ? Number(coords[1]) : NaN;
+          if (isNaN(lng) || isNaN(lat)) return;
+
+          const validId = extractValidId(feature);
+          const rawName = getPropCaseInsensitive(props, "name");
+          const geoName = rawName !== undefined && rawName !== null && String(rawName).trim().toUpperCase() !== "NULL"
+            ? String(rawName).trim()
+            : "";
+
+          const guideEntry = validId ? GUIDE_CONTENT_BY_ID[validId] : null;
+          const labelName = geoName || (guideEntry ? guideEntry.title : "");
+
+          mapPoints.push({
+            id: validId,
+            isNullId: validId === null,
+            name: labelName,
+            lng: lng,
+            lat: lat
+          });
+
+          if (!validId) return;
+
+          if (!guideEntry && !geoName && !props.title && !props.description) return;
+
+          seenIds.add(validId);
+          const displayName = geoName || (guideEntry ? guideEntry.title : (props.title || `站點 ${validId}`));
+
+          storyItems.push({
+            id: validId,
+            hasPoint: true,
+            name: displayName,
+            title: displayName,
+            blocks: guideEntry ? guideEntry.blocks : (props.description ? [{ type: "p", text: props.description }] : []),
+            lng: lng,
+            lat: lat,
+            zoom: props.zoom !== undefined && props.zoom !== null ? Number(props.zoom) : 17.5,
+            pitch: 0,
+            bearing: props.bearing !== undefined && props.bearing !== null ? Number(props.bearing) : 0
+          });
+        });
+      }
+
+      if (!seenIds.has("12") && GUIDE_CONTENT_BY_ID["12"]) {
+        const entry12 = GUIDE_CONTENT_BY_ID["12"];
+        storyItems.push({
+          id: "12",
+          hasPoint: false,
+          name: entry12.title,
+          title: entry12.title,
+          blocks: entry12.blocks,
+          lng: NaN,
+          lat: NaN,
+          zoom: 17.2,
+          pitch: 0,
+          bearing: 0
+        });
+      }
+
+      return { mapPoints, storyItems };
+    }
+
+    function buildHistoryTableToggle(tableSpec) {
+      const details = document.createElement("details");
+      details.className = "history-table-details";
+
+      const summary = document.createElement("summary");
+      summary.className = "history-table-summary";
+      summary.textContent = tableSpec.caption || "歷史資料表格";
+      details.appendChild(summary);
+
+      details.addEventListener("toggle", () => {
+        if (!isFreeExplore) {
+          const target = sortedSiteFeatures[currentActiveIndex];
+          if (target && target.hasPoint && !isNaN(target.lng) && !isNaN(target.lat)) {
+            requestAnimationFrame(() => {
+              map.easeTo({
+                center: [target.lng, target.lat],
+                pitch: 0,
+                padding: getVisibleMapPadding(currentActiveIndex),
+                duration: 300
+              });
+            });
+          }
+        }
+      });
+
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "history-table-wrap";
+
+      const table = document.createElement("table");
+      table.className = "history-table";
+
+      if (tableSpec.headers && tableSpec.headers.length > 0) {
+        const thead = document.createElement("thead");
+        const headRow = document.createElement("tr");
+        tableSpec.headers.forEach((hText) => {
+          const th = document.createElement("th");
+          th.textContent = hText;
+          headRow.appendChild(th);
+        });
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+      }
+
+      const tbody = document.createElement("tbody");
+      tableSpec.rows.forEach((rowCells) => {
+        const tr = document.createElement("tr");
+        rowCells.forEach((cellText) => {
+          const td = document.createElement("td");
+          td.textContent = cellText;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+
+      if (tableSpec.footnote) {
+        const footDiv = document.createElement("div");
+        footDiv.className = "table-footnote";
+        footDiv.textContent = tableSpec.footnote;
+        tableWrap.appendChild(footDiv);
+      }
+
+      details.appendChild(tableWrap);
+      return details;
+    }
+
+    function buildPhotoCardElement(photo) {
+      const imgSrc = `${PICTURES_DIR}/${photo.code}.jpg`;
+      const figure = document.createElement("figure");
+      figure.className = "photo-item";
+
+      const img = document.createElement("img");
+      img.src = imgSrc;
+      img.alt = photo.caption || "";
+      img.loading = "lazy";
+
+      img.onerror = () => {
+        figure.style.display = "none";
+      };
+
+      const figcaption = document.createElement("figcaption");
+      figcaption.className = "photo-caption";
+
+      if (photo.captionHtml) {
+        figcaption.innerHTML = photo.captionHtml;
+      } else {
+        figcaption.textContent = photo.caption;
+      }
+
+      if (photo.subItems && photo.subItems.length > 0) {
+        const ul = document.createElement("ul");
+        ul.className = "photo-sublist";
+        photo.subItems.forEach((subText) => {
+          const li = document.createElement("li");
+          li.textContent = subText;
+          ul.appendChild(li);
+        });
+        figcaption.appendChild(ul);
+      }
+
+      figure.appendChild(img);
+      figure.appendChild(figcaption);
+      figure.addEventListener("click", () => {
+        const lightboxHtml = photo.captionHtml || photo.caption || "";
+        openLightbox(imgSrc, lightboxHtml);
+      });
+
+      return figure;
+    }
+
+    function calculateGeoJsonBounds(geojson) {
+      let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+      function scanCoords(coords) {
+        if (!Array.isArray(coords) || coords.length === 0) return;
+        if (typeof coords[0] === "number" && typeof coords[1] === "number") {
+          minLng = Math.min(minLng, coords[0]);
+          maxLng = Math.max(maxLng, coords[0]);
+          minLat = Math.min(minLat, coords[1]);
+          maxLat = Math.max(maxLat, coords[1]);
+        } else {
+          coords.forEach(scanCoords);
+        }
+      }
+      if (geojson && Array.isArray(geojson.features)) {
+        geojson.features.forEach((f) => {
+          if (f.geometry && f.geometry.coordinates) {
+            scanCoords(f.geometry.coordinates);
+          }
+        });
+      }
+      if (!isFinite(minLng)) {
+        return [[121.5065, 25.0285], [121.5145, 25.0345]];
+      }
+      return [[minLng, minLat], [maxLng, maxLat]];
+    }
+
+    async function resolveTiffBounds(image, fallbackBounds) {
+      try {
+        const rawBbox = image.getBoundingBox();
+        if (rawBbox && rawBbox.length === 4) {
+          const [x0, y0, x1, y1] = rawBbox;
+          if (x0 > 118 && x1 < 124 && y0 > 21 && y1 < 26) {
+            return [[x0, y0], [x1, y1]];
+          }
+        }
+      } catch (e) {}
+      try {
+        const tfwUrl = TIF_1914_PATH.replace(/\.tif+$/i, ".tfw");
+        const tfwRes = await fetch(tfwUrl);
+        if (tfwRes.ok) {
+          const lines = (await tfwRes.text()).trim().split(/\r?\n/).map(Number);
+          if (lines.length >= 6 && lines.every((n) => !isNaN(n))) {
+            const [pixelSizeX, , , pixelSizeY, originX, originY] = lines;
+            const w = image.getWidth();
+            const h = image.getHeight();
+            const minX = originX - pixelSizeX / 2;
+            const maxY = originY - pixelSizeY / 2;
+            const maxX = minX + w * pixelSizeX;
+            const minY = maxY + h * pixelSizeY;
+            if (minX > 118 && maxX < 124 && minY > 21 && maxY < 26) {
+              return [[minX, minY], [maxX, maxY]];
+            }
+          }
+        }
+      } catch (e) {}
+      return fallbackBounds;
+    }
+
+    async function attach1914TiffOverlay(targetMap, fallbackBounds) {
+      if (typeof GeoTIFF === "undefined") return;
+      try {
+        const response = await fetch(TIF_1914_PATH);
+        if (!response.ok) return;
+        const arrayBuffer = await response.arrayBuffer();
+        const tiff = await GeoTIFF.fromArrayBuffer(arrayBuffer);
+        const image = await tiff.getImage();
+
+        const bbox = await resolveTiffBounds(image, fallbackBounds);
+        const width = image.getWidth();
+        const height = image.getHeight();
+        const rasters = await image.readRasters({ interleave: true });
+        const samplesPerPixel = image.getSamplesPerPixel();
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        const imgData = ctx.createImageData(width, height);
+        const data = imgData.data;
+
+        for (let i = 0, p = 0; i < width * height; i++, p += samplesPerPixel) {
+          const idx = i * 4;
+          if (samplesPerPixel >= 3) {
+            const r = rasters[p];
+            const g = rasters[p + 1];
+            const b = rasters[p + 2];
+            const a = samplesPerPixel >= 4 ? rasters[p + 3] : 255;
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = samplesPerPixel >= 4 ? a : ((r === 0 && g === 0 && b === 0) ? 0 : 255);
+          } else {
+            const val = rasters[p];
+            data[idx] = val;
+            data[idx + 1] = val;
+            data[idx + 2] = val;
+            data[idx + 3] = val === 0 ? 0 : 255;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+        const dataUrl = canvas.toDataURL("image/png");
+
+        const coordinates = [
+          [bbox[0][0], bbox[1][1]],
+          [bbox[1][0], bbox[1][1]],
+          [bbox[1][0], bbox[0][1]],
+          [bbox[0][0], bbox[0][1]]
+        ];
+
+        targetMap.addSource("tif-1914-source", {
+          type: "image",
+          url: dataUrl,
+          coordinates: coordinates
+        });
+
+        targetMap.addLayer(
+          {
+            id: "tif-1914-layer",
+            type: "raster",
+            source: "tif-1914-source",
+            paint: {
+              "raster-opacity": 0.92
+            }
+          },
+          targetMap.getLayer("by-year-fill") ? "by-year-fill" : undefined
+        );
+      } catch (err) {
+        console.warn("載入 taipei_botanical_garden_1914.tif 失敗：", err);
+      }
+    }
+
+    async function initExpansionMapSection(sectionEl) {
+      const mapYearDisplay = sectionEl.querySelector("#expansion-map-year");
+      const mapAreaDisplay = sectionEl.querySelector("#expansion-map-area");
+      const triggersContainer = sectionEl.querySelector("#expansion-triggers");
+
+      let byYearGeoJson = null;
+      try {
+        const res = await fetch(BY_YEAR_GEOJSON_PATH);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        byYearGeoJson = await res.json();
+      } catch (err) {
+        console.warn("載入 taipei_botanical_garden_by_year.geojson 失敗：", err);
+        mapYearDisplay.textContent = "";
+        return;
+      }
+
+      const yearsSet = new Set();
+      if (byYearGeoJson && Array.isArray(byYearGeoJson.features)) {
+        byYearGeoJson.features.forEach((f) => {
+          const props = f.properties || {};
+          const rawYear = getPropCaseInsensitive(props, "year");
+          let numYear = Number(rawYear);
+          if (isNaN(numYear) && rawYear !== undefined && rawYear !== null) {
+            const match = String(rawYear).match(/\d{4}/);
+            if (match) numYear = Number(match[0]);
+          }
+          if (!isNaN(numYear) && numYear > 0) {
+            props._yearNum = numYear;
+            yearsSet.add(numYear);
+          }
+        });
+      }
+
+      const sortedYears = Array.from(yearsSet).sort((a, b) => a - b);
+      if (sortedYears.length === 0) {
+        mapYearDisplay.textContent = "";
+        return;
+      }
+
+      const bounds = calculateGeoJsonBounds(byYearGeoJson);
+      const centerLng = (bounds[0][0] + bounds[1][0]) / 2;
+      const centerLat = (bounds[0][1] + bounds[1][1]) / 2;
+
+      const AREA_BY_YEAR = {
+        1905: "+15,366坪",
+        1907: "+12,045坪",
+        1909: "+6,366坪",
+        1912: "+8,767坪"
+      };
+
+      const totalStages = sortedYears.length + 1;
+      triggersContainer.innerHTML = "";
+      for (let s = 0; s <= totalStages; s++) {
+        const stepDiv = document.createElement("div");
+        stepDiv.className = "expansion-step";
+        stepDiv.dataset.stageIndex = String(s);
+        triggersContainer.appendChild(stepDiv);
+      }
+
+      const blankStyle = {
+        version: 8,
+        sources: {},
+        layers: [
+          {
+            id: "blank-bg",
+            type: "background",
+            paint: {
+              "background-color": "#989C83"
+            }
+          }
+        ]
+      };
+
+      const expMap = new maplibregl.Map({
+        container: "expansion-map",
+        style: blankStyle,
+        center: [centerLng, centerLat],
+        zoom: 15.6,
+        pitch: 0,
+        maxPitch: 0,
+        bearing: 0,
+        interactive: false,
+        attributionControl: false
+      });
+
+      const expObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          document.body.classList.toggle("in-expansion", entry.isIntersecting);
+        });
+      }, {
+        threshold: 0.08
+      });
+      expObserver.observe(sectionEl);
+
+      function applyExpansionStage(stageIndex) {
+        if (stageIndex <= 0) {
+          mapYearDisplay.textContent = "";
+          mapAreaDisplay.innerHTML = "";
+          if (expMap.getLayer("by-year-fill")) {
+            expMap.setLayoutProperty("by-year-fill", "visibility", "visible");
+            expMap.setFilter("by-year-fill", null);
+          }
+          return;
+        }
+
+        if (stageIndex > sortedYears.length) {
+          if (expMap.getLayer("by-year-fill")) {
+            expMap.setLayoutProperty("by-year-fill", "visibility", "none");
+          }
+          mapYearDisplay.textContent = "";
+          mapAreaDisplay.innerHTML = `<div class="exp-area-line">共52,387坪</div><span class="exp-sub-line">約17.3公頃</span>`;
+          return;
+        }
+
+        const yearIdx = Math.min(stageIndex - 1, sortedYears.length - 1);
+        const currentYear = sortedYears[yearIdx];
+        const areaText = AREA_BY_YEAR[currentYear] || "";
+
+        if (expMap.getLayer("by-year-fill")) {
+          expMap.setLayoutProperty("by-year-fill", "visibility", "visible");
+          expMap.setFilter("by-year-fill", [">", ["get", "_yearNum"], currentYear]);
+        }
+
+        mapYearDisplay.textContent = `${currentYear}`;
+        mapAreaDisplay.innerHTML = areaText ? `<div class="exp-area-line">${areaText}</div>` : "";
+      }
+
+      function updateExpansionByScroll() {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+        const triggerLine = vh * 0.62;
+        const steps = triggersContainer.querySelectorAll(".expansion-step");
+        if (!steps.length) return;
+
+        let activeStage = 0;
+        steps.forEach((stepEl, idx) => {
+          const rect = stepEl.getBoundingClientRect();
+          if (rect.top <= triggerLine) {
+            activeStage = idx;
+          }
+        });
+        applyExpansionStage(activeStage);
+      }
+
+      expMap.on("load", async () => {
+        expMap.resize();
+
+        expMap.fitBounds(bounds, {
+          padding: { top: 195, bottom: 185, left: 22, right: 22 },
+          duration: 0
+        });
+
+        expMap.addSource("by-year-source", {
+          type: "geojson",
+          data: byYearGeoJson
+        });
+
+        expMap.addLayer({
+          id: "by-year-fill",
+          type: "fill",
+          source: "by-year-source",
+          layout: {
+            "visibility": "visible"
+          },
+          paint: {
+            "fill-color": "#000000",
+            "fill-opacity": 0.25
+          }
+        });
+
+        await attach1914TiffOverlay(expMap, bounds);
+
+        updateExpansionByScroll();
+
+        window.addEventListener("scroll", updateExpansionByScroll, { passive: true });
+      });
+    }
+
+    function getVisibleMapPadding(targetStepIndex = null) {
+      if (isFreeExplore) {
+        return { top: 64, bottom: 32, left: 16, right: 16 };
+      }
+
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const topSafe = 68;
+      let bottomCovered = Math.round(vh * 0.52);
+
+      const idx = targetStepIndex !== null ? targetStepIndex : currentActiveIndex;
+      const stepEl = document.querySelector(`.step[data-chapter="${idx}"]`);
+      const cardEl = stepEl ? stepEl.querySelector(".story-card") : null;
+
+      if (cardEl) {
+        const rect = cardEl.getBoundingClientRect();
+        if (rect.top > topSafe + 80 && rect.top < vh) {
+          bottomCovered = Math.max(0, vh - rect.top + 12);
+        } else {
+          const estimatedCardVisible = Math.min(cardEl.offsetHeight + 24, Math.round(vh * 0.56));
+          bottomCovered = Math.max(Math.round(vh * 0.48), estimatedCardVisible);
+        }
+      }
+
+      const maxBottom = Math.max(120, vh - topSafe - Math.round(vh * 0.36));
+      return {
+        top: topSafe,
+        bottom: Math.min(bottomCovered, maxBottom),
+        left: 16,
+        right: 16
+      };
+    }
+
+    function highlightMapPointTemporarily(pointId) {
+      if (highlightResetTimer) {
+        clearTimeout(highlightResetTimer);
+        highlightResetTimer = null;
+      }
+
+      highlightedPointId = pointId || null;
+      syncNativePointAndLabelLayers();
+
+      if (highlightedPointId) {
+        highlightResetTimer = setTimeout(() => {
+          highlightedPointId = null;
+          syncNativePointAndLabelLayers();
+        }, 2200);
+      }
+    }
+
+    function jumpToStoryByPointId(pointId) {
+      if (!pointId) return;
+      const targetIndex = sortedSiteFeatures.findIndex((item) => item.id === pointId);
+      if (targetIndex === -1) return;
+
+      if (isFreeExplore) {
+        isFreeExplore = false;
+        document.body.classList.remove("free-explore");
+        setWmtsPanelOpen(false);
+        exploreToggleBtn.classList.remove("exploring");
+        exploreToggleBtn.textContent = "地圖";
+        setMapInteractive(false);
+      }
+
+      const targetStep = document.querySelector(`.step[data-chapter="${targetIndex}"]`);
+      if (targetStep) {
+        targetStep.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      activateChapter(targetIndex);
+    }
+
+    function syncNativePointAndLabelLayers() {
+      const pointFeatures = allMapPointFeatures.map((pt) => {
+        const isNavigable = !pt.isNullId && sortedSiteFeatures.some((item) => item.id === pt.id);
+        const isHighlighted = !pt.isNullId && highlightedPointId !== null && pt.id === highlightedPointId;
+        return {
+          type: "Feature",
+          geometry: {
+            type: "Point",
+            coordinates: [pt.lng, pt.lat]
+          },
+          properties: {
+            id: pt.id || "",
+            name: pt.name || "",
+            isSecondary: pt.isNullId ? 1 : 0,
+            isNavigable: isNavigable ? 1 : 0,
+            isHighlighted: isHighlighted ? 1 : 0,
+            sortKey: isHighlighted ? 0 : (pt.isNullId ? 10 : 1)
+          }
+        };
+      });
+
+      const featureCollection = {
+        type: "FeatureCollection",
+        features: pointFeatures
+      };
+
+      if (map.getSource("site-points-source")) {
+        map.getSource("site-points-source").setData(featureCollection);
+        syncSiteAndRouteLayersVisibility();
+        return;
+      }
+
+      map.addSource("site-points-source", {
+        type: "geojson",
+        data: featureCollection
+      });
+
+      map.addLayer({
+        id: "site-circles-layer",
+        type: "circle",
+        source: "site-points-source",
+        layout: {
+          "visibility": showSiteLayer ? "visible" : "none"
+        },
+        paint: {
+          "circle-radius": [
+            "case",
+            ["==", ["get", "isHighlighted"], 1],
+            10.5,
+            ["==", ["get", "isSecondary"], 1],
+            4.5,
+            7.5
+          ],
+          "circle-radius-transition": { duration: 280 },
+          "circle-color": [
+            "case",
+            ["==", ["get", "isSecondary"], 1],
+            "rgba(120, 132, 115, 0.72)",
+            UNIFIED_POINT_COLOR
+          ],
+          "circle-stroke-width": [
+            "case",
+            ["==", ["get", "isHighlighted"], 1],
+            3,
+            ["==", ["get", "isSecondary"], 1],
+            1.5,
+            2.2
+          ],
+          "circle-stroke-color": "#ffffff"
+        }
+      });
+
+      map.addLayer({
+        id: "site-labels-layer",
+        type: "symbol",
+        source: "site-points-source",
+        filter: ["!=", ["get", "name"], ""],
+        layout: {
+          "visibility": showSiteLayer ? "visible" : "none",
+          "text-field": ["get", "name"],
+          "text-font": ["Noto Sans Bold"],
+          "text-size": [
+            "case",
+            ["==", ["get", "isHighlighted"], 1],
+            15,
+            ["==", ["get", "isSecondary"], 1],
+            11.5,
+            13
+          ],
+          "text-variable-anchor": ["top", "bottom", "right", "left", "top-right", "top-left"],
+          "text-radial-offset": [
+            "case",
+            ["==", ["get", "isHighlighted"], 1],
+            1.35,
+            ["==", ["get", "isSecondary"], 1],
+            0.65,
+            0.95
+          ],
+          "text-justify": "auto",
+          "text-padding": 6,
+          "text-max-width": 10,
+          "text-allow-overlap": false,
+          "text-ignore-placement": false,
+          "symbol-sort-key": ["get", "sortKey"]
+        },
+        paint: {
+          "text-color": [
+            "case",
+            ["==", ["get", "isHighlighted"], 1],
+            "#5E4F36",
+            ["==", ["get", "isSecondary"], 1],
+            "#9D9171",
+            "#5E4F36"
+          ],
+          "text-halo-color": "rgba(255, 255, 255, 0.96)",
+          "text-halo-width": 2,
+          "text-halo-blur": 0
+        }
+      });
+
+      const handleFeatureClick = (e) => {
+        if (!e.features || e.features.length === 0) return;
+        const props = e.features[0].properties || {};
+        if (props.isNavigable === 1 && props.id) {
+          jumpToStoryByPointId(String(props.id));
+        }
+      };
+
+      map.on("click", "site-circles-layer", handleFeatureClick);
+      map.on("click", "site-labels-layer", handleFeatureClick);
+
+      const handleMouseEnter = (e) => {
+        if (e.features && e.features[0]?.properties?.isNavigable === 1) {
+          map.getCanvas().style.cursor = "pointer";
+        }
+      };
+      const handleMouseLeave = () => {
+        map.getCanvas().style.cursor = "";
+      };
+
+      map.on("mouseenter", "site-circles-layer", handleMouseEnter);
+      map.on("mouseleave", "site-circles-layer", handleMouseLeave);
+      map.on("mouseenter", "site-labels-layer", handleMouseEnter);
+      map.on("mouseleave", "site-labels-layer", handleMouseLeave);
+    }
+
+    function updateTopMenuButton(index) {
+      currentActiveIndex = index;
+      const target = sortedSiteFeatures[index];
+      if (!target) return;
+
+      const chapterId = document.createElement("span");
+      chapterId.className = "site-menu-id";
+      chapterId.textContent = target.id;
+
+      const chapterName = document.createElement("span");
+      chapterName.className = "site-menu-name";
+      chapterName.textContent = target.name;
+
+      chapterIndicator.replaceChildren(chapterId, chapterName);
+
+      document.querySelectorAll(".site-menu-item").forEach((btn, idx) => {
+        btn.classList.toggle("is-current", idx === index);
+      });
+    }
+
+    function applyTeamRoute(team) {
+      currentTeam = team;
+
+      routeButtons.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.team === team);
+      });
+
+      sortedSiteFeatures = [...storyEligibleFeatures].sort((a, b) => {
+        return getGroupOrder(a.id, team) - getGroupOrder(b.id, team);
+      });
+
+      syncNativePointAndLabelLayers();
+
+      storyContainer.innerHTML = "";
+      siteMenuDropdown.innerHTML = "";
+
+      sortedSiteFeatures.forEach((item, index) => {
+        const menuBtn = document.createElement("button");
+        menuBtn.type = "button";
+        menuBtn.className = "site-menu-item";
+        const menuId = document.createElement("span");
+        menuId.className = "site-menu-id";
+        menuId.textContent = item.id;
+
+        const menuName = document.createElement("span");
+        menuName.className = "site-menu-name";
+        menuName.textContent = item.name;
+
+        menuBtn.append(menuId, menuName);
+        menuBtn.addEventListener("click", () => {
+          closeSiteMenu();
+          jumpToStoryByPointId(item.id);
+        });
+        siteMenuDropdown.appendChild(menuBtn);
+
+        const section = document.createElement("section");
+        section.className = "step";
+        section.dataset.chapter = String(index);
+
+        const article = document.createElement("article");
+        article.className = "story-card";
+
+        const heading = document.createElement("h2");
+        heading.textContent = item.title;
+        article.appendChild(heading);
+
+        const flowDiv = document.createElement("div");
+        flowDiv.className = "story-flow";
+
+        (item.blocks || []).forEach((blk) => {
+          if (blk.type === "p") {
+            const p = document.createElement("p");
+            if (blk.html) {
+              p.innerHTML = blk.html;
+            } else {
+              p.textContent = blk.text;
+            }
+            flowDiv.appendChild(p);
+          } else if (blk.type === "photo") {
+            flowDiv.appendChild(buildPhotoCardElement(blk));
+          } else if (blk.type === "table") {
+            flowDiv.appendChild(buildHistoryTableToggle(blk));
+          }
+        });
+
+        article.appendChild(flowDiv);
+        section.appendChild(article);
+        storyContainer.appendChild(section);
+
+        if (item.id === "1") {
+          const expSection = document.createElement("section");
+          expSection.className = "expansion-scroll-section";
+          expSection.setAttribute("aria-label", "臺北植物園的擴張歷程");
+          expSection.innerHTML = `
+            <div class="expansion-sticky-stage">
+              <div id="expansion-map"></div>
+              <div class="expansion-hud">
+                <div class="expansion-hud-title">臺北植物園的擴張歷程</div>
+              </div>
+              <div class="expansion-map-year" id="expansion-map-year"></div>
+              <div class="expansion-map-area" id="expansion-map-area"></div>
+            </div>
+            <div class="expansion-triggers" id="expansion-triggers"></div>
+          `;
+          storyContainer.appendChild(expSection);
+          const bottomWhiteBlock = document.createElement("div");
+          bottomWhiteBlock.className = "expansion-bottom-white-block";
+          bottomWhiteBlock.innerHTML = `<div class="exp-present-title">現今</div><div class="exp-present-sub">約8.2公頃</div>`;
+          storyContainer.appendChild(bottomWhiteBlock);
+          initExpansionMapSection(expSection);
+        }
+      });
+
+      scroller.destroy();
+      scroller
+        .setup({
+          step: ".step",
+          offset: 0.72,
+          debug: false
+        })
+        .onStepEnter((response) => {
+          if (!isFreeExplore) {
+            activateChapter(response.index);
+          }
+        });
+
+      const firstPointIndex = sortedSiteFeatures.findIndex((f) => f.hasPoint && !isNaN(f.lng) && !isNaN(f.lat));
+      if (firstPointIndex !== -1) {
+        const firstWithPoint = sortedSiteFeatures[firstPointIndex];
+        map.jumpTo({
+          center: [firstWithPoint.lng, firstWithPoint.lat],
+          zoom: firstWithPoint.zoom,
+          pitch: 0,
+          bearing: firstWithPoint.bearing,
+          padding: getVisibleMapPadding(firstPointIndex)
+        });
+      }
+
+      if (sortedSiteFeatures.length > 0) {
+        updateTopMenuButton(0);
+      }
+    }
+
+    function activateChapter(index) {
+      const target = sortedSiteFeatures[index];
+      if (!target) return;
+
+      updateTopMenuButton(index);
+
+      document.querySelectorAll(".step").forEach((step, idx) => {
+        step.classList.toggle("is-active", idx === index);
+      });
+
+      if (target.hasPoint && !isNaN(target.lng) && !isNaN(target.lat)) {
+        highlightMapPointTemporarily(target.id);
+
+        requestAnimationFrame(() => {
+          map.flyTo({
+            center: [target.lng, target.lat],
+            zoom: target.zoom,
+            pitch: 0,
+            bearing: target.bearing,
+            padding: getVisibleMapPadding(index),
+            speed: 0.85,
+            curve: 1.25,
+            easing: (t) => 1 - Math.pow(1 - t, 3),
+            essential: true
+          });
+        });
+      } else {
+        highlightMapPointTemporarily(null);
+      }
+    }
+
+    routeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedTeam = btn.dataset.team;
+        if (selectedTeam !== currentTeam && storyEligibleFeatures.length > 0) {
+          applyTeamRoute(selectedTeam);
+        }
+      });
+    });
+
+    function setMapInteractive(enabled) {
+      if (enabled) {
+        map.dragPan.enable();
+        map.touchZoomRotate.enable();
+        map.scrollZoom.enable();
+      } else {
+        map.dragPan.disable();
+        map.touchZoomRotate.disable();
+        map.scrollZoom.disable();
+      }
+    }
+
+    exploreToggleBtn.addEventListener("click", () => {
+      closeSiteMenu();
+      isFreeExplore = !isFreeExplore;
+      document.body.classList.toggle("free-explore", isFreeExplore);
+      exploreToggleBtn.classList.toggle("exploring", isFreeExplore);
+
+      if (isFreeExplore) {
+        setMapInteractive(true);
+        exploreToggleBtn.textContent = "導覽";
+        chapterIndicator.textContent = "點位";
+        map.easeTo({
+          pitch: 0,
+          padding: { top: 64, bottom: 44, left: 16, right: 16 },
+          duration: 380
+        });
+      } else {
+        setMapInteractive(false);
+        setWmtsPanelOpen(false);
+        exploreToggleBtn.textContent = "地圖";
+        activateChapter(currentActiveIndex);
+      }
+    });
+
+    async function initApp() {
+      initWmtsOverlayControls();
+      try {
+        const response = await fetch(GEOJSON_FILE_PATH);
+        if (!response.ok) throw new Error(`無法讀取 GeoJSON 檔案（狀態碼：${response.status}）`);
+        const geojsonData = await response.json();
+        const parsed = parseSiteGeoJson(geojsonData);
+        allMapPointFeatures = parsed.mapPoints;
+        storyEligibleFeatures = parsed.storyItems;
+
+        if (isMapReady) {
+          applyTeamRoute("A");
+        }
+      } catch (error) {
+        console.error("載入導覽空間資料失敗：", error);
+        storyContainer.innerHTML = `<div style="padding: 24px; color: #5E4F36; background: #F7F6F3; width: 100%; text-align: center;">無法載入 taipei_botanical_garden_site.geojson，請確認檔案位於同目錄並透過本機伺服器開啟。</div>`;
+      }
+    }
+
+    map.on("load", async () => {
+      isMapReady = true;
+      await loadRoutePolylineLayer();
+      wmtsLayersConfig.forEach((cfg, idx) => {
+        if (cfg.active) syncWmtsMapLayer(cfg, idx);
+      });
+      if (storyEligibleFeatures.length > 0) {
+        applyTeamRoute("A");
+      }
+      syncSiteAndRouteLayersVisibility();
+    });
+
+    window.addEventListener("resize", () => {
+      scroller.resize();
+      if (expansionScroller) expansionScroller.resize();
+      if (!isFreeExplore && sortedSiteFeatures[currentActiveIndex]?.hasPoint) {
+        const target = sortedSiteFeatures[currentActiveIndex];
+        map.jumpTo({
+          center: [target.lng, target.lat],
+          pitch: 0,
+          padding: getVisibleMapPadding(currentActiveIndex)
+        });
+      }
+    });
+
+    initApp();
+  </script>
+</body>
+</html>

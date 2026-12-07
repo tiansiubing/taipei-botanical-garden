@@ -1,0 +1,23 @@
+{
+"type": "FeatureCollection",
+"name": "taipei_botanical_garden_site",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "Name": "博愛路出入口", "Note": null, "id": 1 }, "geometry": { "type": "Point", "coordinates": [ 121.510590199999982, 25.0336368 ] } },
+{ "type": "Feature", "properties": { "Name": "大王椰子與蒲葵", "Note": null, "id": 2 }, "geometry": { "type": "Point", "coordinates": [ 121.5103056183533, 25.032822535485717 ] } },
+{ "type": "Feature", "properties": { "Name": "方舟溫室群", "Note": null, "id": 3 }, "geometry": { "type": "Point", "coordinates": [ 121.509602282744851, 25.032689902832114 ] } },
+{ "type": "Feature", "properties": { "Name": "欽差行臺", "Note": null, "id": 4 }, "geometry": { "type": "Point", "coordinates": [ 121.508904300000012, 25.0321161 ] } },
+{ "type": "Feature", "properties": { "Name": "亞歷山大椰子", "Note": null, "id": 5 }, "geometry": { "type": "Point", "coordinates": [ 121.508907282446799, 25.032173190397796 ] } },
+{ "type": "Feature", "properties": { "Name": "腊葉館", "Note": null, "id": 6 }, "geometry": { "type": "Point", "coordinates": [ 121.5089568, 25.0317953 ] } },
+{ "type": "Feature", "properties": { "Name": "早田文藏紀念碑", "Note": null, "id": 7 }, "geometry": { "type": "Point", "coordinates": [ 121.509260307496731, 25.03183150635024 ] } },
+{ "type": "Feature", "properties": { "Name": "佛里銅像", "Note": null, "id": 8 }, "geometry": { "type": "Point", "coordinates": [ 121.509941930822293, 25.031554669572955 ] } },
+{ "type": "Feature", "properties": { "Name": "烏來杜鵑", "Note": null, "id": 9 }, "geometry": { "type": "Point", "coordinates": [ 121.510304067446924, 25.031736901065003 ] } },
+{ "type": "Feature", "properties": { "Name": "荷花池", "Note": null, "id": 10 }, "geometry": { "type": "Point", "coordinates": [ 121.5104439, 25.0317266 ] } },
+{ "type": "Feature", "properties": { "Name": "何炳南墓", "Note": null, "id": 11 }, "geometry": { "type": "Point", "coordinates": [ 121.510414181795326, 25.032172705739601 ] } },
+{ "type": "Feature", "properties": { "Name": "南門町三二三", "Note": null, "id": 13 }, "geometry": { "type": "Point", "coordinates": [ 121.511083900000017, 25.0325248 ] } },
+{ "type": "Feature", "properties": { "Name": "建功神社", "Note": "國立臺灣藝術教育館", "id": null }, "geometry": { "type": "Point", "coordinates": [ 121.51206008112247, 25.03276088695965 ] } },
+{ "type": "Feature", "properties": { "Name": "商品陳列館", "Note": "國立歷史博物館", "id": null }, "geometry": { "type": "Point", "coordinates": [ 121.511143495490103, 25.031569790909504 ] } },
+{ "type": "Feature", "properties": { "Name": "六角棚", "Note": null }, "geometry": { "type": "Point", "coordinates": [ 121.509196332611296, 25.033051681893763 ] } },
+{ "type": "Feature", "properties": { "Name": "蘭房", "Note": null }, "geometry": { "type": "Point", "coordinates": [ 121.509249838879171, 25.032913263505122 ] } }
+]
+}
