@@ -1577,6 +1577,9 @@
     function syncSiteAndRouteLayersVisibility() {
       if (!isMapReady) return;
       const siteVis = showSiteLayer ? "visible" : "none";
+      if (map.getLayer("taipei_botanical_garden_route") && map.getLayer("site-circles-layer")) {
+        map.moveLayer("taipei_botanical_garden_route", "site-circles-layer");
+      }
       if (map.getLayer("site-circles-layer")) {
         map.setLayoutProperty("site-circles-layer", "visibility", siteVis);
       }
@@ -1878,6 +1881,7 @@
             }
           });
         }
+        syncSiteAndRouteLayersVisibility();
       } catch (err) {
         console.warn("載入 taipei_botanical_garden_route 圖層失敗：", err);
       }
@@ -2625,6 +2629,8 @@
       map.on("mouseleave", "site-circles-layer", handleMouseLeave);
       map.on("mouseenter", "site-labels-layer", handleMouseEnter);
       map.on("mouseleave", "site-labels-layer", handleMouseLeave);
+
+      syncSiteAndRouteLayersVisibility();
     }
 
     function updateTopMenuButton(index) {
