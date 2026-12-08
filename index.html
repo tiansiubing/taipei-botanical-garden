@@ -81,18 +81,6 @@
       z-index: 1;
     }
 
-    #story-transition-cover {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 14;
-      height: 0;
-      background-color: var(--card-bg);
-      pointer-events: none;
-      visibility: hidden;
-    }
-
     /* 比例尺：預設隱藏，僅在點擊「看地圖」後於左下角顯示 */
     #map .maplibregl-ctrl-bottom-left {
       bottom: calc(16px + env(safe-area-inset-bottom));
@@ -650,6 +638,11 @@
       min-height: 85dvh;
     }
 
+    .step[data-story-id="12"] {
+      min-height: 0;
+      padding: 0;
+    }
+
     .step:last-child {
       padding-bottom: 0;
     }
@@ -663,6 +656,16 @@
       box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.12);
       border-top: 1px solid #DDD1AD;
       border-bottom: 1px solid #DDD1AD;
+    }
+
+    .step[data-story-id="11"] .story-card {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .step[data-story-id="12"] .story-card {
+      padding-top: 0;
+      border-top: 0;
     }
 
     .story-card h2 {
@@ -1027,7 +1030,6 @@
 
   <!-- 1. 底層影像地圖 -->
   <div id="map"></div>
-  <div id="story-transition-cover" aria-hidden="true"></div>
 
   <!-- 2. 首頁封面區塊 -->
   <header id="hero-section" class="full-cover-section">
@@ -1461,7 +1463,6 @@
     const outroSection = document.getElementById("outro-section");
     const scrollCue = document.getElementById("scroll-cue");
     const storyContainer = document.getElementById("story-container");
-    const storyTransitionCover = document.getElementById("story-transition-cover");
     const chapterMenuBtn = document.getElementById("chapter-menu-btn");
     const chapterIndicator = document.getElementById("chapter-indicator");
     const siteMenuDropdown = document.getElementById("site-menu-dropdown");
@@ -2590,34 +2591,6 @@
       });
     }
 
-    function updateStoryTransitionCover() {
-      if (isFreeExplore) {
-        storyTransitionCover.style.visibility = "hidden";
-        return;
-      }
-
-      const previousCard = storyContainer.querySelector('.step[data-story-id="11"] .story-card');
-      const nextCard = storyContainer.querySelector('.step[data-story-id="12"] .story-card');
-      if (!previousCard || !nextCard) {
-        storyTransitionCover.style.visibility = "hidden";
-        return;
-      }
-
-      const previousBottom = previousCard.getBoundingClientRect().bottom;
-      const nextTop = nextCard.getBoundingClientRect().top;
-      const visibleTop = Math.max(previousBottom, 0);
-      const visibleBottom = Math.min(nextTop, window.innerHeight || document.documentElement.clientHeight);
-
-      if (visibleBottom <= visibleTop) {
-        storyTransitionCover.style.visibility = "hidden";
-        return;
-      }
-
-      storyTransitionCover.style.top = `${visibleTop}px`;
-      storyTransitionCover.style.height = `${visibleBottom - visibleTop}px`;
-      storyTransitionCover.style.visibility = "visible";
-    }
-
     function applyTeamRoute(team) {
       currentTeam = team;
 
@@ -2712,8 +2685,6 @@
         }
       });
 
-      updateStoryTransitionCover();
-
       scroller.destroy();
       scroller
         .setup({
@@ -2801,7 +2772,6 @@
       isFreeExplore = !isFreeExplore;
       document.body.classList.toggle("free-explore", isFreeExplore);
       exploreToggleBtn.classList.toggle("exploring", isFreeExplore);
-      updateStoryTransitionCover();
 
       if (isFreeExplore) {
         setMapInteractive(true);
@@ -2854,7 +2824,6 @@
     window.addEventListener("resize", () => {
       scroller.resize();
       if (expansionScroller) expansionScroller.resize();
-      updateStoryTransitionCover();
       if (!isFreeExplore && sortedSiteFeatures[currentActiveIndex]?.hasPoint) {
         const target = sortedSiteFeatures[currentActiveIndex];
         map.jumpTo({
@@ -2864,8 +2833,6 @@
         });
       }
     });
-
-    window.addEventListener("scroll", updateStoryTransitionCover, { passive: true });
 
     initApp();
   </script>
