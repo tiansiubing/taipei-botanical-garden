@@ -81,6 +81,10 @@
       z-index: 1;
     }
 
+    body.reading-text-only:not(.free-explore) #map {
+      visibility: hidden;
+    }
+
     /* 比例尺：預設隱藏，僅在點擊「看地圖」後於左下角顯示 */
     #map .maplibregl-ctrl-bottom-left {
       bottom: calc(16px + env(safe-area-inset-bottom));
@@ -631,6 +635,11 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+    }
+
+    .step.text-only-contiguous {
+      min-height: 0;
+      padding-top: 0;
     }
 
     .step:first-child {
@@ -1523,6 +1532,7 @@
     let isMapReady = false;
     let isHeroVisible = true;
     let isOutroVisible = false;
+    let textOnlySectionObserver = null;
     const scroller = scrollama();
     let expansionScroller = null;
 
@@ -2579,6 +2589,12 @@
     function applyTeamRoute(team) {
       currentTeam = team;
 
+      if (textOnlySectionObserver) {
+        textOnlySectionObserver.disconnect();
+        textOnlySectionObserver = null;
+      }
+      document.body.classList.remove("reading-text-only");
+
       routeButtons.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.team === team);
       });
@@ -2614,6 +2630,9 @@
         const section = document.createElement("section");
         section.className = "step";
         section.dataset.chapter = String(index);
+        if (item.id === "11" || item.id === "12") {
+          section.classList.add("text-only-contiguous");
+        }
 
         const article = document.createElement("article");
         article.className = "story-card";
@@ -2668,6 +2687,19 @@
           initExpansionMapSection(expSection);
         }
       });
+
+      const textOnlySections = storyContainer.querySelectorAll(".step.text-only-contiguous");
+      if (textOnlySections.length > 0) {
+        textOnlySectionObserver = new IntersectionObserver(() => {
+          const viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+          const isReadingTextOnly = Array.from(textOnlySections).some((section) => {
+            const rect = section.getBoundingClientRect();
+            return rect.top < viewportHeight && rect.bottom > 0;
+          });
+          document.body.classList.toggle("reading-text-only", isReadingTextOnly);
+        }, { threshold: 0 });
+        textOnlySections.forEach((section) => textOnlySectionObserver.observe(section));
+      }
 
       scroller.destroy();
       scroller
