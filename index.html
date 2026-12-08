@@ -1561,6 +1561,10 @@
     let sortedSiteFeatures = [];
     let currentTeam = "A";
     let currentActiveIndex = 0;
+    let storyMapScrollDirection = 0;
+    let lastStoryMapScrollY = window.scrollY || window.pageYOffset;
+    let storyMapFollowFrame = null;
+    let storyMapTransition = null;
     let highlightResetTimer = null;
     let highlightedPointId = null;
     let isFreeExplore = false;
@@ -1822,11 +1826,19 @@
 
     window.addEventListener("scroll", () => {
       const scrollY = window.scrollY || window.pageYOffset;
+      if (scrollY !== lastStoryMapScrollY) {
+        storyMapScrollDirection = scrollY > lastStoryMapScrollY ? 1 : -1;
+        lastStoryMapScrollY = scrollY;
+        if (storyMapScrollDirection < 0) storyMapTransition = null;
+      }
+
       if (scrollY > 24) {
         scrollCue.classList.add("hidden");
       } else {
         scrollCue.classList.remove("hidden");
       }
+
+      scheduleStoryMapFollow();
     }, { passive: true });
 
     function updateStoryChromeVisibility() {
@@ -2431,6 +2443,103 @@
       };
     }
 
+    // 下一點位跟隨兩段內容間可見的地圖區域，前一段離開視野後停止更新。
+    function startStoryMapTransition(previousIndex, targetIndex) {
+      if (storyMapTransition || isFreeExplore || !isMapReady || storyMapScrollDirection <= 0) return false;
+      if (targetIndex !== previousIndex + 1) return false;
+
+      const target = sortedSiteFeatures[targetIndex];
+      const previousStep = document.querySelector(`.step[data-chapter="${previousIndex}"]`);
+      const targetStep = document.querySelector(`.step[data-chapter="${targetIndex}"]`);
+      if (!target || !target.hasPoint || isNaN(target.lng) || isNaN(target.lat) || !previousStep || !targetStep) {
+        return false;
+      }
+
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const previousBottom = previousStep.getBoundingClientRect().bottom;
+      if (previousBottom <= 0 || previousBottom > vh || targetStep.getBoundingClientRect().top > vh) {
+        return false;
+      }
+
+      map.stop();
+      const center = map.getCenter();
+      storyMapTransition = {
+        previousIndex,
+        targetIndex,
+        startBottom: previousBottom / vh,
+        fromCenter: [center.lng, center.lat],
+        fromZoom: map.getZoom()
+      };
+      return true;
+    }
+
+    function updateStoryMapFollow() {
+      if (!isMapReady || isFreeExplore || storyMapScrollDirection <= 0) return;
+
+      if (!storyMapTransition) {
+        startStoryMapTransition(currentActiveIndex, currentActiveIndex + 1);
+      }
+      const transition = storyMapTransition;
+      if (!transition) return;
+      if (currentActiveIndex < transition.previousIndex || currentActiveIndex > transition.targetIndex) {
+        storyMapTransition = null;
+        return;
+      }
+
+      const target = sortedSiteFeatures[transition.targetIndex];
+      const previousStep = document.querySelector(`.step[data-chapter="${transition.previousIndex}"]`);
+      const targetStep = document.querySelector(`.step[data-chapter="${transition.targetIndex}"]`);
+      const targetCard = targetStep ? targetStep.querySelector(".story-card") : null;
+      if (!target || !previousStep || !targetCard) {
+        storyMapTransition = null;
+        return;
+      }
+
+      const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+      const previousBottom = previousStep.getBoundingClientRect().bottom;
+      const targetCardTop = targetCard.getBoundingClientRect().top;
+      const topSafe = 68;
+      const visibleTop = Math.min(vh, Math.max(topSafe, previousBottom));
+      const visibleBottom = Math.min(vh, Math.max(visibleTop, targetCardTop));
+      const visibleHeight = visibleBottom - visibleTop;
+      if (visibleHeight < Math.min(96, vh * 0.16)) {
+        if (previousBottom <= 0) storyMapTransition = null;
+        return;
+      }
+
+      const progress = Math.min(1, Math.max(0, (transition.startBottom - previousBottom / vh) / transition.startBottom));
+      const easedProgress = progress * progress * (3 - 2 * progress);
+      const padding = {
+        top: visibleTop,
+        bottom: vh - visibleBottom,
+        left: 16,
+        right: 16
+      };
+
+      map.jumpTo({
+        center: [
+          transition.fromCenter[0] + (target.lng - transition.fromCenter[0]) * easedProgress,
+          transition.fromCenter[1] + (target.lat - transition.fromCenter[1]) * easedProgress
+        ],
+        zoom: transition.fromZoom + (target.zoom - transition.fromZoom) * easedProgress,
+        pitch: 0,
+        bearing: target.bearing,
+        padding
+      });
+
+      if (previousBottom <= 0) {
+        storyMapTransition = null;
+      }
+    }
+
+    function scheduleStoryMapFollow() {
+      if (storyMapFollowFrame !== null) return;
+      storyMapFollowFrame = requestAnimationFrame(() => {
+        storyMapFollowFrame = null;
+        updateStoryMapFollow();
+      });
+    }
+
     function highlightMapPointTemporarily(pointId) {
       if (highlightResetTimer) {
         clearTimeout(highlightResetTimer);
@@ -2639,6 +2748,7 @@
 
     function applyTeamRoute(team) {
       currentTeam = team;
+      storyMapTransition = null;
 
       routeButtons.forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.team === team);
@@ -2748,7 +2858,7 @@
         })
         .onStepEnter((response) => {
           if (!isFreeExplore) {
-            activateChapter(response.index);
+            activateChapter(response.index, response.direction);
           }
         });
 
@@ -2769,9 +2879,24 @@
       }
     }
 
-    function activateChapter(index) {
+    function activateChapter(index, direction = null) {
       const target = sortedSiteFeatures[index];
       if (!target) return;
+
+      const previousIndex = currentActiveIndex;
+      if (direction === "up" || index < previousIndex) {
+        storyMapScrollDirection = -1;
+        storyMapTransition = null;
+      } else if (direction === "down" || index > previousIndex) {
+        storyMapScrollDirection = 1;
+      }
+      if (index > previousIndex && storyMapTransition && storyMapTransition.targetIndex !== index) {
+        storyMapTransition = null;
+      }
+      if (index > previousIndex && !storyMapTransition) {
+        startStoryMapTransition(previousIndex, index);
+      }
+      const followsScrollTransition = storyMapTransition && storyMapTransition.targetIndex === index;
 
       updateTopMenuButton(index);
 
@@ -2782,19 +2907,23 @@
       if (target.hasPoint && !isNaN(target.lng) && !isNaN(target.lat)) {
         highlightMapPointTemporarily(target.id);
 
-        requestAnimationFrame(() => {
-          map.flyTo({
-            center: [target.lng, target.lat],
-            zoom: target.zoom,
-            pitch: 0,
-            bearing: target.bearing,
-            padding: getVisibleMapPadding(index),
-            speed: 0.85,
-            curve: 1.25,
-            easing: (t) => 1 - Math.pow(1 - t, 3),
-            essential: true
+        if (followsScrollTransition) {
+          scheduleStoryMapFollow();
+        } else {
+          requestAnimationFrame(() => {
+            map.flyTo({
+              center: [target.lng, target.lat],
+              zoom: target.zoom,
+              pitch: 0,
+              bearing: target.bearing,
+              padding: getVisibleMapPadding(index),
+              speed: 0.85,
+              curve: 1.25,
+              easing: (t) => 1 - Math.pow(1 - t, 3),
+              essential: true
+            });
           });
-        });
+        }
       } else {
         highlightMapPointTemporarily(null);
       }
@@ -2828,6 +2957,7 @@
       exploreToggleBtn.classList.toggle("exploring", isFreeExplore);
 
       if (isFreeExplore) {
+        storyMapTransition = null;
         setMapInteractive(true);
         exploreToggleBtn.textContent = "導覽";
         chapterIndicator.textContent = "點位";
@@ -2878,6 +3008,10 @@
     window.addEventListener("resize", () => {
       scroller.resize();
       if (expansionScroller) expansionScroller.resize();
+      if (storyMapTransition) {
+        scheduleStoryMapFollow();
+        return;
+      }
       if (!isFreeExplore && sortedSiteFeatures[currentActiveIndex]?.hasPoint) {
         const target = sortedSiteFeatures[currentActiveIndex];
         map.jumpTo({
