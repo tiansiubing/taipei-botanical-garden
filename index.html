@@ -157,6 +157,34 @@
       text-align: center;
     }
 
+    #references-content {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    #references-content h3 {
+      margin: 24px 0 10px;
+      font-size: 1rem;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .reference-entry {
+      margin: 0 0 8px;
+      padding-left: 1.5em;
+      text-indent: -1.5em;
+      font-weight: 400;
+      text-align: justify;
+      text-justify: inter-ideograph;
+      overflow-wrap: anywhere;
+    }
+
+    #references-section a {
+      color: inherit;
+      overflow-wrap: anywhere;
+    }
+
     .cover-content {
       max-width: 520px;
       width: 100%;
@@ -966,6 +994,44 @@
       text-justify: inter-ideograph;
     }
 
+    .photo-translation {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(247, 246, 243, 0.65);
+      text-align: left;
+    }
+
+    .photo-translation-summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      user-select: none;
+    }
+
+    .photo-translation-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .photo-translation-summary::after {
+      content: "▾";
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .photo-translation[open] .photo-translation-summary::after {
+      transform: rotate(180deg);
+    }
+
+    .photo-translation-content {
+      margin: 8px 0 0;
+      white-space: pre-line;
+      text-align: justify;
+      text-justify: inter-ideograph;
+    }
+
     .photo-number {
       font: inherit;
     }
@@ -1112,6 +1178,83 @@
 
   <section id="references-section" aria-labelledby="references-title">
     <h2 id="references-title">參考文獻</h2>
+    <div id="references-content">
+      <h3>一、史料</h3>
+      <p class="reference-entry">川上瀧彌，《臺灣植物目錄》，臺北：臺灣總督府民政部殖產局，1910。網址：<a href="https://tai2.ntu.edu.tw/ebooks/ListPlFormosKawakami/0">https://tai2.ntu.edu.tw/ebooks/ListPlFormosKawakami/0</a>。</p>
+      <p class="reference-entry">早田文藏，《臺灣植物圖譜：臺灣植物誌料第一卷》，臺北：臺灣總督府民政部殖產局，1911。網址：<a href="https://tai2.ntu.edu.tw/ebooks/IconPlFormos/1">https://tai2.ntu.edu.tw/ebooks/IconPlFormos/1</a>。</p>
+      <p class="reference-entry">〈總督府舊廳舍に於ける明石總督前列中央總督、其の右下村長官〉，「臺灣舊照片資料庫」網站，網址：<a href="https://dl.lib.ntu.edu.tw/s/photo/item/90340">https://dl.lib.ntu.edu.tw/s/photo/item/90340</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈臺北の苗圃が今度植物園と改稱して 一般に開放する事となつた 公德心の喚起を望む〉，《臺灣日日新報》，1921年2月，日刊4版。</p>
+      <p class="reference-entry">臺灣山林會，《林產物展覽會記念寫真帖》，臺北：臺灣山林會，1929。網址：<a href="https://library.tfri.gov.tw/view.php?theme=ebook&amp;subtheme=E_0325&amp;id=995">https://library.tfri.gov.tw/view.php?theme=ebook&amp;subtheme=E_0325&amp;id=995</a>。</p>
+      <p class="reference-entry">“File:Art fair at the former government building in Taiwan 1930.jpg,” Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Art_fair_at_the_former_government_building_in_Taiwan_1930.jpg">https://commons.wikimedia.org/wiki/File:Art_fair_at_the_former_government_building_in_Taiwan_1930.jpg</a> (accessed December 8, 2026).</p>
+      <p class="reference-entry">金平亮三，《增補改版臺灣樹木誌》，臺北：臺灣總督府中央研究所林業部，1936。網址：<a href="https://tai2.ntu.edu.tw/ebooks/FormosTreesreved/0">https://tai2.ntu.edu.tw/ebooks/FormosTreesreved/0</a>。</p>
+      <p class="reference-entry">〈[總督府殖產局] 臺灣臺北商品陳列館〉，「臺大圖書館數位典藏館」網站，網址：<a href="https://dl.lib.ntu.edu.tw/s/postcard/item/41011">https://dl.lib.ntu.edu.tw/s/postcard/item/41011</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈建功神社〉，「國立臺灣歷史博物館典藏網」網站，網址：<a href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2001.008.0281&amp;sal=Y">https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2001.008.0281&amp;sal=Y</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈建功神社（一）〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/423eb82e250bbf17e96d2c3640647b06">https://openmuseum.tw/muse/digi_object/423eb82e250bbf17e96d2c3640647b06</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈臺北植物園〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/f46dd3a8d3a2dcc7a3fda6b8f4903cec">https://openmuseum.tw/muse/digi_object/f46dd3a8d3a2dcc7a3fda6b8f4903cec</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈圖版：plate 2 森氏黃連〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/d7ef4a853216c2d63cdaa7979dbfba97">https://openmuseum.tw/muse/digi_object/d7ef4a853216c2d63cdaa7979dbfba97</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈省議員於植物園門口合影之底片〉，「國家文化記憶庫」網站，2014年3月12日，網址：<a href="https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&amp;id=739169">https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&amp;id=739169</a>（2026年12月8日檢索）。</p>
+
+      <h3>二、論文與專書</h3>
+      <p class="reference-entry">朱麗萍，〈南門町323和風庭園闢建紀實〉，《林業研究專訊》21卷2期，2014年4月，頁13-16。</p>
+      <p class="reference-entry">吳永華，《被遺忘的日籍臺灣植物學者》，臺中：晨星，1997。</p>
+      <p class="reference-entry">吳永華，〈早田文藏與《臺灣植物圖譜》〉，《臺灣學通訊》第43期，2010年，頁4-5。</p>
+      <p class="reference-entry">吳永華，〈臺灣近代植物學的發展〉，《臺灣學通訊》第114期，2019年11月，頁13-15。</p>
+      <p class="reference-entry">吳明勇，〈日治時期「臺北植物園」之設立及其社會功能〉，《林業研究專訊》14卷6期，2007年12月，頁18-21。</p>
+      <p class="reference-entry">吳明勇，〈田代安定與近代臺灣行道樹理論之建立〉，《淡江史學》第19期，2008年9月，頁275-289。</p>
+      <p class="reference-entry">吳明勇，〈日治時期臺灣植物調查事業〉，《臺灣學通訊》第43期，2010年，頁6-7。</p>
+      <p class="reference-entry">吳明勇，〈殖民地林學的舵手：金平亮三與臺灣近代林業學術的發展〉，《臺灣學研究》第13期，2012年6月，頁65-91。</p>
+      <p class="reference-entry">吳綉婷，〈日治時期臺灣行道樹之分析〉，臺南：國立臺南大學文化與自然資源學系文化觀光資源碩士班碩士論文，2025。</p>
+      <p class="reference-entry">李瑞宗，《臺北植物園與清代清差行台的新透視》，臺北：南天書局，2007。</p>
+      <p class="reference-entry">李瑞宗，《沉默的花樹：台灣的外來景觀植物》，臺北：行政院農業委員會林業試驗所，2012。</p>
+      <p class="reference-entry">李瑞宗、董景生，〈猶為離人照落花－120年臺北植物園掠影〉，《林業研究專訊》23卷1期，2016年2月，頁11-17。</p>
+      <p class="reference-entry">周湘雲，〈日治時期臺灣熱帶景象之形塑—以椰子樹為中心的研究〉，新竹：國立清華大學歷史研究所碩士論文，2009。</p>
+      <p class="reference-entry">林聖欽，〈日本時代今捷運萬大線植物園站附近的土地利用特色〉，《地理研究》第81期，2025年5月，頁169-199。</p>
+      <p class="reference-entry">邱鴻霖，〈植物園遺址出土非典型墓葬及人骨遺骸的脈絡分析〉，《南島研究學報》9卷1期，2024年6月，頁1-40。</p>
+      <p class="reference-entry">徐聖凱，〈日治時期都市公園的設施組成、休閒機能和活動變化〉，《臺灣史研究》27卷2期，2020年，頁1-49。</p>
+      <p class="reference-entry">陳建帆、張藝翰、陳建文，〈林業試驗所植物標本館的歷史、現況與展望〉，《林業研究專訊》21卷3期，2014年6月，頁4-10。</p>
+      <p class="reference-entry">陳建帆、陳建文、邱文良，〈植物標本館歷史初探－從標籤看植物標本館的歷史與演進〉，《林業研究專訊》23卷5期，2016年10月，頁53-56。</p>
+      <p class="reference-entry">陳建帆、鄉間小路編輯部，〈消失的煉金樹－隱身山林的南進植物〉，《鄉間小路》44卷4期，2018年4月，頁80-81。</p>
+      <p class="reference-entry">陳建帆、林鴻志、陳建文、董景生，〈從老照片看臺北植物園腊葉館的演變史〉，《臺灣博物季刊》37卷4期，2018年12月，頁48-53。</p>
+      <p class="reference-entry">陳建帆、張勵婉、蘇迎晨，〈實驗桌下的一只時空膠囊－老照片記錄戰後林業研究歷史〉，《林業研究專訊》26卷6期，2019年12月，頁18-22。</p>
+      <p class="reference-entry">葉爾建，〈金平亮三與臺灣的熱帶植物地理研究〉，《林業研究專訊》21卷2期，2014年4月，頁5-7。</p>
+      <p class="reference-entry">葉爾建，〈帝國日本熱帶植物知識的形成：以金平亮三與Elmer Drew Merrill之學術網絡為中心〉，《地理研究》第68期，2018年5月，頁115-132。</p>
+      <p class="reference-entry">蔡思薇，〈治理殖民地自然：臺灣有用植物調查之展開〉，《臺灣史研究》29卷2期，2022年6月，頁117-174。</p>
+      <p class="reference-entry">顏杏如，〈歌人尾崎孝子的移動與殖民地經驗：在新女性思潮中航向夢想的「中間層」〉，《臺灣史研究》23卷2期，2016年6月，頁65-110。</p>
+      <p class="reference-entry">Jin, Hye-Young、Jin Murata、Nigel P. Taylor、王相華、伍淑惠、朱麗萍、吳維修、呂勝由、李沛軒、李瑞宗、林奐宇、林照松、林鴻志、邱文良、洪聖峰、范素瑋、郭瓊瑩、陳建文、陳建帆、黃曜謀、楊正釧、葉定宏、董景生、鄧書麟、黎明儀，《與植物園一起變更好！：臺北植物園120週年紀念文集》，臺北：行政院農業委員會林業試驗所，2016。</p>
+
+      <h3>三、其他線上資源</h3>
+      <p class="reference-entry">中央研究院人社中心地理資訊科學研究專題中心，〈臺灣百年歷史地圖〉，「臺灣百年歷史地圖」網站，2020年，網址：<a href="https://gissrv4.sinica.edu.tw/gis/twhgis">https://gissrv4.sinica.edu.tw/gis/twhgis</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">尤欣慈，〈臺北古蹟巡禮：跟著百年前的畫作《臺北名所繪畫十二景》走一趟臺北！〉，「典藏」網站，2026年9月17日，網址：<a href="https://artouch.com/art-views/content-216209.html">https://artouch.com/art-views/content-216209.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">分類沙丘，〈直擊！早田展！異端植物學家的臺灣研究〉，「分類沙丘」網站，2025年7月27日，網址：<a href="https://taxonomicdune.com/%e7%9b%b4%e6%93%8a%ef%bc%81%e6%97%a9%e7%94%b0%e5%b1%95%ef%bc%81%e7%95%b0%e7%ab%af%e6%a4%8d%e7%89%a9%e5%ad%b8%e5%ae%b6%e7%9a%84%e8%87%ba%e7%81%a3%e7%a0%94%e7%a9%b6/">https://taxonomicdune.com/%e7%9b%b4%e6%93%8a%ef%bc%81%e6%97%a9%e7%94%b0%e5%b1%95%ef%bc%81%e7%95%b0%e7%ab%af%e6%a4%8d%e7%89%a9%e5%ad%b8%e5%ae%b6%e7%9a%84%e8%87%ba%e7%81%a3%e7%a0%94%e7%a9%b6/</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">台北植物園 Taipei Botanical Garden，〈金平博士，生日快樂！〉，「Facebook」貼文，2020年1月1日，網址：<a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02Gbvb4HRYydEzUcYiwhY8XWRM7FjJn1QnmWSunJTwZMoo35sVks28YNkhpZgK9kqSl&amp;id=100071040410859">https://www.facebook.com/permalink.php?story_fbid=pfbid02Gbvb4HRYydEzUcYiwhY8XWRM7FjJn1QnmWSunJTwZMoo35sVks28YNkhpZgK9kqSl&amp;id=100071040410859</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">台北植物園 Taipei Botanical Garden，〈【#植物標本館日常】Part 7 #標本歸檔〉，「Facebook」貼文，2021年7月24日，網址：<a href="https://www.facebook.com/permalink.php?story_fbid=pfbid0264nUt9vjpfsdoKiUZxCRPvt5gEbSivAxqkJDvUyMWftSJ8avusE2msjbwb3ugsLbl&amp;id=100071040410859">https://www.facebook.com/permalink.php?story_fbid=pfbid0264nUt9vjpfsdoKiUZxCRPvt5gEbSivAxqkJDvUyMWftSJ8avusE2msjbwb3ugsLbl&amp;id=100071040410859</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">台北植物園 Taipei Botanical Garden，〈今日我最美：烏來杜鵑盛開！〉，「Facebook」貼文，2024年3月7日，網址：<a href="https://www.facebook.com/permalink.php?story_fbid=pfbid0Bmuo1sBa4xCoJDBKV5iroRVWdk33VBMZBxuuig5TibLpsfQGvzarrzZvHLTBCQP9l&amp;id=100071040410859">https://www.facebook.com/permalink.php?story_fbid=pfbid0Bmuo1sBa4xCoJDBKV5iroRVWdk33VBMZBxuuig5TibLpsfQGvzarrzZvHLTBCQP9l&amp;id=100071040410859</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">呂思志，〈台北市：植物園／林火塗君碑〉，「Facebook」貼文，2026年1月26日，網址：<a href="https://www.facebook.com/groups/222309137783536/?multi_permalinks=26540387278882363&amp;hoisted_section_header_type=recently_seen">https://www.facebook.com/groups/222309137783536/?multi_permalinks=26540387278882363&amp;hoisted_section_header_type=recently_seen</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">呂勝由，〈台北植物園好花共賞系列59-烏來杜鵑的美麗與哀愁〉，「農業部林業試驗所」網站，2018年12月4日，網址：<a href="https://www.tfri.gov.tw/News_Content.aspx?n=7658&amp;sms=12314&amp;s=260">https://www.tfri.gov.tw/News_Content.aspx?n=7658&amp;sms=12314&amp;s=260</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">汪文豪，〈被遺忘的南門町三二三 重現台北植物園〉，「上下游」網站，2014年9月12日，網址：<a href="https://www.newsmarket.com.tw/blog/56310">https://www.newsmarket.com.tw/blog/56310</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">林尚縈，〈台灣東亞最高樹登德媒 10年尋樹計畫獲國際關注〉，「中央社」網站，2026年6月23日，網址：<a href="https://www.cna.com.tw/news/aopl/202606230362.aspx">https://www.cna.com.tw/news/aopl/202606230362.aspx</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">林慧貞，〈活的自然課本 台北植物園百年歷史〉，「上下游」網站，2014年3月12日，網址：<a href="https://www.newsmarket.com.tw/blog/47907">https://www.newsmarket.com.tw/blog/47907</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">阿道，〈File:Tomb of He Bingnan-01.2024-04-01.jpg〉，「Wikimedia Commons」網站，2024年4月1日，網址：<a href="https://commons.wikimedia.org/wiki/File:Tomb_of_He_Bingnan-01.2024-04-01.jpg">https://commons.wikimedia.org/wiki/File:Tomb_of_He_Bingnan-01.2024-04-01.jpg</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">孫維揚，〈台灣第一座植物標本館，100 歲生日特展！台灣植物分類表現卓越，腊葉館是培育搖籃〉，「上下游」網站，2024年9月19日，網址：<a href="https://www.newsmarket.com.tw/blog/211702">https://www.newsmarket.com.tw/blog/211702</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">張子午，〈木箱中的身軀、三顆鈕扣與「刣人埔」傳說──台北植物園遺址出土人骨之謎〉，「報導者」網站，2026年2月27日，網址：<a href="https://www.twreporter.org/a/228-incidents-human-remains-found-in-taipei-botanical-garden">https://www.twreporter.org/a/228-incidents-human-remains-found-in-taipei-botanical-garden</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">農傳媒攝影組，〈【攝影展】台北植物園老照片徵集展〉，「農傳媒」網站，2017年1月11日，網址：<a href="https://www.agriharvest.tw/archives/28692">https://www.agriharvest.tw/archives/28692</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">藍玉琦，〈史博館即將「抵家」，梁永斐館長的前線報告〉，「典藏」網站，2023年3月6日，網址：<a href="https://artouch.com/art-views/content-98707.html">https://artouch.com/art-views/content-98707.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">Ho, Pin（PIN HO），〈台北植物園：攤開百年植物光譜．追蹤往日南洋風情｜台北〉，「CHADARS」網站，2020年6月13日，網址：<a href="https://chadars.com/taipei-botanical-garden-taiwan-2020">https://chadars.com/taipei-botanical-garden-taiwan-2020</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">leaf0605，〈佛氏通泉草〉，「iNaturalist」網站，2021年3月21日，網址：<a href="https://www.inaturalist.org/observations/71700402">https://www.inaturalist.org/observations/71700402</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">“File:Art fair at the former government building in Taiwan 1930.jpg,” Wikimedia Commons, <a href="https://commons.wikimedia.org/wiki/File:Art_fair_at_the_former_government_building_in_Taiwan_1930.jpg">https://commons.wikimedia.org/wiki/File:Art_fair_at_the_former_government_building_in_Taiwan_1930.jpg</a> (accessed December 8, 2026).</p>
+      <p class="reference-entry">〈上台紙〉，「腊葉館二樓導覽」網站，網址：<a href="https://taif.tfri.gov.tw/tpbgherbarium/03-3.html">https://taif.tfri.gov.tw/tpbgherbarium/03-3.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈典藏與知識共享〉，「腊葉館二樓導覽」網站，網址：<a href="https://taif.tfri.gov.tw/tpbgherbarium/03-5.html">https://taif.tfri.gov.tw/tpbgherbarium/03-5.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈建功神社〉，「國立臺灣歷史博物館典藏網」網站，網址：<a href="https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2001.008.0281&amp;sal=Y">https://collections.nmth.gov.tw/CollectionContent.aspx?a=132&amp;rno=2001.008.0281&amp;sal=Y</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈建功神社（一）〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/423eb82e250bbf17e96d2c3640647b06">https://openmuseum.tw/muse/digi_object/423eb82e250bbf17e96d2c3640647b06</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈省議員於植物園門口合影之底片〉，「國家文化記憶庫」網站，2014年3月12日，網址：<a href="https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&amp;id=739169">https://tcmb.culture.tw/zh-tw/detail?indexCode=Culture_Object&amp;id=739169</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈植物標本 一部濃縮的自然史〉，「腊葉館二樓導覽」網站，網址：<a href="https://taif.tfri.gov.tw/tpbgherbarium/04-1.html">https://taif.tfri.gov.tw/tpbgherbarium/04-1.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈植物學家的野外採集〉，「腊葉館二樓導覽」網站，網址：<a href="https://taif.tfri.gov.tw/tpbgherbarium/03-1.html">https://taif.tfri.gov.tw/tpbgherbarium/03-1.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈標本壓製〉，「腊葉館二樓導覽」網站，網址：<a href="https://taif.tfri.gov.tw/tpbgherbarium/03-2.html">https://taif.tfri.gov.tw/tpbgherbarium/03-2.html</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈臺北植物園〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/f46dd3a8d3a2dcc7a3fda6b8f4903cec">https://openmuseum.tw/muse/digi_object/f46dd3a8d3a2dcc7a3fda6b8f4903cec</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈圖版：plate 2 森氏黃連〉，「開放博物館」網站，網址：<a href="https://openmuseum.tw/muse/digi_object/d7ef4a853216c2d63cdaa7979dbfba97">https://openmuseum.tw/muse/digi_object/d7ef4a853216c2d63cdaa7979dbfba97</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈總督府舊廳舍に於ける明石總督前列中央總督、其の右下村長官〉，「臺灣舊照片資料庫」網站，網址：<a href="https://dl.lib.ntu.edu.tw/s/photo/item/90340">https://dl.lib.ntu.edu.tw/s/photo/item/90340</a>（2026年12月8日檢索）。</p>
+      <p class="reference-entry">〈[總督府殖產局] 臺灣臺北商品陳列館〉，「臺大圖書館數位典藏館」網站，網址：<a href="https://dl.lib.ntu.edu.tw/s/postcard/item/41011">https://dl.lib.ntu.edu.tw/s/postcard/item/41011</a>（2026年12月8日檢索）。</p>
+    </div>
   </section>
 
   <!-- 點擊「看地圖」後顯示於畫面右下角的圖層按鈕與選單 -->
@@ -1407,6 +1550,21 @@
           { type: "photo", code: "10-6", caption: "建功神社" },
           { type: "photo", code: "10-7", caption: "建功神社及周遭植物園鳥瞰航照" },
           {
+            type: "photo",
+            code: "10-7-1",
+            caption: "臺北の苗圃が今度植物園と改稱して　一般に開放する事となつた　公德心の喚起を望む",
+            translation: `在一座都市之中，所謂的公園或一般的公共遊園地等，甚至被稱為「都市之窗」，在衛生上具有極為重要的意義。汙濁的都市空氣，正是透過這扇「窗戶」進行換氣，使新鮮空氣送入肺腑；同時，它在修飾並增添都市美觀上也是不可或缺的。近年來隨著都市研究的蓬勃發展，在東京等地，小笠原長幹伯爵便曾對外開放自己的庭園，富豪們為一般市民提供自家庭園的例子也正逐漸增加。反觀臺北，目前還沒有具備這般志向的熱心人士，也沒有作為私人卻擁有那種規模庭園的人。
+
+然而，此次苗圃不再像過去那樣僅作為一部分研究的特定地帶，而是決定廣泛地向一般市民開放：一方面供作學術研究之用，另一方面則使其成為市民的遊園地，因此將名稱改為「植物園」，並正計畫設置公共設施等其他準備事項。雖然過去也曾允許一般民眾入園，但那不過是為入園者提供些許便利罷了；此次則是改稱為「植物園」，進一步開放到具有「公園」同樣性質的程度。
+
+公園具有娛樂與體育的性質，但植物園在此之外，更兼具學術性質。因此，在此際特別想喚起大眾注意的，便是對這項公共設施的公德心，以及市民彼此愛護有用植物的觀念。切勿隨意折取樹木的枝葉與花朵、踐踏草皮，或亂丟便當盒、果物、瓶類以及廢紙類等物品，務必留意，讓這座市民共有的公園能獲得充分的愛惜。作為相關的注意事項，列舉如下：
+
+一、不可踐踏草皮
+一、不可亂丟便當盒、果物、瓶類、廢紙類等物品
+一、絕對不可折取樹木的枝花
+一、不可污損告示牌、建築物及其他設施`
+          },
+          {
             type: "table",
             caption: "臺北植物園曾舉辦的展覽會",
             headers: ["年份", "展覽會名稱"],
@@ -1415,6 +1573,7 @@
               ["1915", "始政二十年紀念物產展覽會（第二會場）"],
               ["1916", "臺灣勸業共進會（第二會場）"],
               ["1923", "生產品展覽會（皇太子參觀）"],
+              ["1922", "家內工業展覽會"],
               ["1925", "始政三十年紀念展覽會（第二會場）"],
               ["1928", "天長節祝賀園遊會"],
               ["1929", "臺灣林產物展覽會、副業展覽會"],
@@ -2155,6 +2314,24 @@
         caption.textContent = photo.caption;
       }
       figcaption.appendChild(caption);
+
+      if (photo.translation) {
+        const translation = document.createElement("details");
+        translation.className = "photo-translation";
+
+        const summary = document.createElement("summary");
+        summary.className = "photo-translation-summary";
+        summary.textContent = "看譯文";
+        translation.appendChild(summary);
+
+        const translatedText = document.createElement("div");
+        translatedText.className = "photo-translation-content";
+        translatedText.textContent = photo.translation;
+        translation.appendChild(translatedText);
+
+        translation.addEventListener("click", (event) => event.stopPropagation());
+        figcaption.appendChild(translation);
+      }
 
       if (photo.subItems && photo.subItems.length > 0) {
         const ul = document.createElement("ul");
