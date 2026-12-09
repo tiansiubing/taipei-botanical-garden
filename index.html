@@ -1769,12 +1769,19 @@
       wmtsToggleBtn.setAttribute("aria-expanded", String(open));
     }
 
+    function syncPresentBoundaryOrder() {
+      if (!map.getLayer("present-boundary-layer")) return;
+      const firstOverlayLayer = map.getStyle().layers.find((layer) =>
+        layer.id !== "esri-world-imagery-layer" &&
+        !layer.id.startsWith("wmts-lyr-") &&
+        layer.id !== "present-boundary-layer"
+      );
+      map.moveLayer("present-boundary-layer", firstOverlayLayer?.id);
+    }
+
     function syncSiteAndRouteLayersVisibility() {
       if (!isMapReady) return;
       const siteVis = showSiteLayer ? "visible" : "none";
-      if (map.getLayer("present-boundary-layer")) {
-        map.moveLayer("present-boundary-layer");
-      }
       if (map.getLayer("taipei_botanical_garden_route") && map.getLayer("site-circles-layer")) {
         map.moveLayer("taipei_botanical_garden_route", "site-circles-layer");
       }
@@ -1787,6 +1794,7 @@
       if (map.getLayer("taipei_botanical_garden_route")) {
         map.setLayoutProperty("taipei_botanical_garden_route", "visibility", showRouteLayer ? "visible" : "none");
       }
+      syncPresentBoundaryOrder();
     }
 
     function syncWmtsMapLayer(cfg, idx) {
@@ -1820,6 +1828,7 @@
       } else if (map.getLayer(layerId)) {
         map.setLayoutProperty(layerId, "visibility", "none");
       }
+      syncPresentBoundaryOrder();
     }
 
     function initWmtsOverlayControls() {
