@@ -248,9 +248,33 @@
       margin-bottom: 20px;
     }
 
+    .course-credit {
+      border-top: 1px solid rgba(94, 79, 54, 0.14);
+      border-bottom: 1px solid rgba(94, 79, 54, 0.14);
+      padding: 14px 0;
+      color: #5E4F36;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .course-credit p {
+      margin: 0;
+    }
+
+    .course-credit p + p {
+      margin-top: 4px;
+    }
+
+    .course-credit-authors {
+      display: grid;
+      grid-template-columns: repeat(3, auto);
+      justify-content: center;
+      column-gap: 1em;
+    }
+
     /* 組別路線分段選擇器 */
     .route-selector-box {
-      border-top: 1px solid rgba(94, 79, 54, 0.14);
       padding-top: 16px;
       text-align: center;
     }
@@ -678,6 +702,7 @@
       min-height: 85dvh;
     }
 
+    .step[data-story-id="3-7"],
     .step[data-story-id="12"] {
       min-height: 0;
       padding: 0;
@@ -698,11 +723,13 @@
       border-bottom: 1px solid #DDD1AD;
     }
 
+    .step[data-story-id="3"] .story-card,
     .step[data-story-id="11"] .story-card {
       padding-bottom: 0;
       border-bottom: 0;
     }
 
+    .step[data-story-id="3-7"] .story-card,
     .step[data-story-id="12"] .story-card {
       padding-top: 16px;
       border-top: 0;
@@ -920,7 +947,7 @@
     }
 
     .history-table-summary::after {
-      content: "▾";
+      content: "▼";
       font-size: 0.9rem;
       font-weight: 700;
       color: var(--primary-color);
@@ -1015,7 +1042,7 @@
     }
 
     .photo-translation-summary::after {
-      content: "▾";
+      content: "▼";
       flex-shrink: 0;
       transition: transform 0.2s ease;
     }
@@ -1133,6 +1160,15 @@
         <p>本組將以臺北植物園為場域，介紹日本帝國之下臺灣的植物知識生產與地景塑造過程。</p>
       </div>
 
+      <div class="course-credit" aria-label="課程與作者">
+        <p>2026年臺大歷史系「探索臺灣殖民都市空間」課程</p>
+        <p>第五組期末導覽手冊</p>
+        <p class="course-credit-authors">
+          <span>田修明</span><span>何翊綺</span><span>張耀升</span>
+          <span>黃欣晨</span><span>潘述安</span><span>劉珈豪</span>
+        </p>
+      </div>
+
       <div class="route-selector-box">
         <span class="route-selector-label">請選擇您的組別路線</span>
         <div class="segmented-control" role="group" aria-label="導覽組別路線選擇">
@@ -1153,7 +1189,7 @@
   <div id="top-bar">
     <button id="chapter-menu-btn" class="top-pill-btn" type="button" aria-expanded="false" aria-controls="site-menu-dropdown">
       <span id="chapter-indicator"></span>
-      <span aria-hidden="true">▾</span>
+      <span aria-hidden="true">▼</span>
     </button>
     <button id="explore-toggle-btn" class="top-pill-btn" type="button">地圖</button>
   </div>
@@ -1253,7 +1289,7 @@
   <!-- 點擊「看地圖」後顯示於畫面右下角的圖層按鈕與選單 -->
   <button id="wmts-overlay-toggle-btn" type="button" aria-expanded="false" aria-controls="wmts-overlay-panel">
     <span>圖層</span>
-    <span aria-hidden="true">▴</span>
+    <span aria-hidden="true">▲</span>
   </button>
   <aside id="wmts-overlay-panel" aria-label="圖層選擇">
     <div class="wmts-panel-header">
@@ -1388,16 +1424,16 @@
         ]
       },
       "3-7": {
-        title: "臺北植物園與美術史",
+        title: "植物園與美術史",
         blocks: [
           {
             type: "p",
             text: "1921年林業試驗場改稱植物園後，也開放一般大眾參觀，植物園因而成為臺北的熱門寫生地點之一，也有不少以植物園為背景的作品入選臺展。畫作紛紛描繪園中的休憩所與熱帶植物，呈現臺北作為殖民地之都既有近代都市休閒生活與南國特色的形象。"
           },
-          { type: "photo", code: "3-7-1", caption: "田中瑞穗，〈白門與田園（白い扉と畑）〉，1939。" },
-          { type: "photo", code: "3-7-2", caption: "祝彥熊，〈午後的植物園（午後の植物園）〉，1927。" },
-          { type: "photo", code: "3-7-3", caption: "鄉原古統，〈臺北名所繪畫十二景：植物園〉，1920年代。" },
-          { type: "photo", code: "3-7-4", caption: "鹽月桃甫，〈萌芽（芽ぐむ）〉，1927。" }
+          { type: "photo", code: "3-7-2", caption: "田中瑞穗，〈白門與田園（白い扉と畑）〉，1939。" },
+          { type: "photo", code: "3-7-3", caption: "祝彥熊，〈午後的植物園（午後の植物園）〉，1927。" },
+          { type: "photo", code: "3-7-4", caption: "鄉原古統，〈臺北名所繪畫十二景：植物園〉，1920年代。" },
+          { type: "photo", code: "3-7-1", caption: "鹽月桃甫，〈萌芽（芽ぐむ）〉，1927。" }
         ]
       },
       "4": {
@@ -2180,6 +2216,12 @@
         return index === -1 ? num : index + 1;
       }
       return num;
+    }
+
+    function getDisplayStoryNumber(storyId) {
+      if (storyId === "3-7") return "4";
+      const number = Number.parseInt(storyId, 10);
+      return Number.isNaN(number) ? String(storyId) : String(number >= 4 ? number + 1 : number);
     }
 
     function parseSiteGeoJson(geojson) {
@@ -2980,7 +3022,7 @@
 
       const chapterId = document.createElement("span");
       chapterId.className = "site-menu-id";
-      chapterId.textContent = target.id;
+      chapterId.textContent = getDisplayStoryNumber(target.id);
 
       const chapterName = document.createElement("span");
       chapterName.className = "site-menu-name";
@@ -3016,7 +3058,7 @@
         menuBtn.className = "site-menu-item";
         const menuId = document.createElement("span");
         menuId.className = "site-menu-id";
-        menuId.textContent = item.id;
+        menuId.textContent = getDisplayStoryNumber(item.id);
 
         const menuName = document.createElement("span");
         menuName.className = "site-menu-name";
@@ -3044,6 +3086,7 @@
         const flowDiv = document.createElement("div");
         flowDiv.className = "story-flow";
         let imageIndex = 0;
+        const displayStoryNumber = getDisplayStoryNumber(item.id);
 
         (item.blocks || []).forEach((blk) => {
           if (blk.type === "p") {
@@ -3055,7 +3098,7 @@
             }
             flowDiv.appendChild(p);
           } else if (blk.type === "photo") {
-            flowDiv.appendChild(buildPhotoCardElement(blk, item.id, ++imageIndex));
+            flowDiv.appendChild(buildPhotoCardElement(blk, displayStoryNumber, ++imageIndex));
           } else if (blk.type === "table") {
             flowDiv.appendChild(buildHistoryTableToggle(blk));
           }
@@ -3064,7 +3107,7 @@
 
         article.appendChild(flowDiv);
         section.appendChild(article);
-        if (item.id === "3" || item.id === "11") {
+        if (item.id === "11") {
           const mapWindow = document.createElement("p");
           mapWindow.className = "story-map-window";
           mapWindow.setAttribute("aria-hidden", "true");
