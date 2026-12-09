@@ -1275,6 +1275,7 @@
   <script>
     const GEOJSON_FILE_PATH = "./taipei_botanical_garden_site.geojson";
     const ROUTE_GEOJSON_PATH = "./taipei_botanical_garden_route.geojson";
+    const PRESENT_GEOJSON_PATH = "./taipei_botanical_garden_present.geojson";
     const BY_YEAR_GEOJSON_PATH = "./taipei_botanical_garden_by_year.geojson";
     const MAP_1914_IMAGE_PATH = "./taipei_botanical_garden_1914_mobile.webp";
     const PICTURES_DIR = "./pictures";
@@ -1771,6 +1772,9 @@
     function syncSiteAndRouteLayersVisibility() {
       if (!isMapReady) return;
       const siteVis = showSiteLayer ? "visible" : "none";
+      if (map.getLayer("present-boundary-layer")) {
+        map.moveLayer("present-boundary-layer");
+      }
       if (map.getLayer("taipei_botanical_garden_route") && map.getLayer("site-circles-layer")) {
         map.moveLayer("taipei_botanical_garden_route", "site-circles-layer");
       }
@@ -2052,6 +2056,40 @@
         lightbox.classList.remove("open");
       }
     });
+
+    async function loadPresentBoundaryLayer() {
+      try {
+        const res = await fetch(PRESENT_GEOJSON_PATH);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const presentGeoJson = await res.json();
+
+        if (map.getSource("present-boundary-source")) {
+          map.getSource("present-boundary-source").setData(presentGeoJson);
+        } else {
+          map.addSource("present-boundary-source", {
+            type: "geojson",
+            data: presentGeoJson
+          });
+        }
+
+        if (!map.getLayer("present-boundary-layer")) {
+          map.addLayer({
+            id: "present-boundary-layer",
+            type: "line",
+            source: "present-boundary-source",
+            paint: {
+              "line-color": "#C96F5D",
+              "line-width": 2.5
+            }
+          });
+        }
+        syncSiteAndRouteLayersVisibility();
+      } catch (err) {
+        console.warn("載入 taipei_botanical_garden_present.geojson 圖層失敗：", err);
+      }
+    }
 
     async function loadRoutePolylineLayer() {
       try {
@@ -3170,6 +3208,7 @@
       if (storyEligibleFeatures.length > 0) {
         applyTeamRoute("A");
       }
+      await loadPresentBoundaryLayer();
       syncSiteAndRouteLayersVisibility();
     });
 
